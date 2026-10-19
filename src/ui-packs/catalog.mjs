@@ -1,5 +1,6 @@
 import { appearanceFields as classicAppearanceFields } from "./classic-a/admin.mjs";
 import { appearanceFields as editorialAppearanceFields } from "./warm-editorial-b/admin.mjs";
+import { appearanceFields as apertureAppearanceFields } from "./aperture-c/admin.mjs";
 
 export const uiPresetCatalog = Object.freeze([
   Object.freeze({
@@ -21,5 +22,15 @@ export const uiPresetCatalog = Object.freeze([
     contractVersion: 1,
     settingsVersion: 1,
     appearanceFields: editorialAppearanceFields,
+  }),
+  Object.freeze({
+    id: "aperture",
+    code: "C",
+    label: "日光之间",
+    description: "一处由日光、留白和细小开口组成的私人空间。",
+    directory: "src/ui-packs/aperture-c",
+    contractVersion: 1,
+    settingsVersion: 1,
+    appearanceFields: apertureAppearanceFields,
   }),
 ]);

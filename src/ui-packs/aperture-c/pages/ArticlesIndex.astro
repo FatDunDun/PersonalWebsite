@@ -1,0 +1,48 @@
+---
+import { getCollection } from "astro:content";
+import { formatDate } from "@/utils/format";
+import { imageUrl, imageSrcSet, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.articles;
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+);
+---
+
+<section class="c-page c-journal-page" aria-labelledby="c-page-title">
+  <header class="c-page-heading">
+    <div>
+      <p class="c-kicker">{pageCopy.kicker}</p>
+      <h1 id="c-page-title">{pageCopy.title}<span class="c-title-period">.</span></h1>
+    </div>
+    <p class="c-page-intro">{pageCopy.description}</p>
+  </header>
+
+  <div class="c-index-label" aria-hidden="true">
+    <span>文字 / Written observations</span>
+    <span>{String(posts.length).padStart(2, "0")} 篇留忆</span>
+  </div>
+  <div class="c-journal-list">
+    {posts.map((post, index) => (
+      <a class="c-journal-entry" href={withBase(`/articles/${post.id}/`)}>
+        <span class="c-entry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+        <div class="c-entry-context">
+          <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
+          <span>{post.data.tags[0] || "手记"}</span>
+        </div>
+        <div class="c-entry-copy">
+          <h2>{post.data.title}</h2>
+          <p>{post.data.description}</p>
+        </div>
+        {post.data.cover && (
+          <div class="c-entry-image">
+            <img src={imageUrl(post.data.cover, { width: 480 })} srcset={imageSrcSet(post.data.cover, [320, 480, 768])} sizes="(max-width: 680px) 100px, 180px" alt="" loading="lazy" decoding="async" />
+          </div>
+        )}
+        <i class="c-entry-arrow ph ph-arrow-up-right" aria-hidden="true"></i>
+      </a>
+    ))}
+  </div>
+  {!posts.length && <p class="c-empty-state">文字会在这里慢慢积累。</p>}
+  <a class="c-return-link" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回空间</a>
+</section>

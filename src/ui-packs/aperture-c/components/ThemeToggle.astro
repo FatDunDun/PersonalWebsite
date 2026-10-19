@@ -1,0 +1,32 @@
+---
+---
+
+<button class="c-theme-toggle c-icon-button" data-c-theme-toggle type="button" aria-label="切换为深色模式" title="切换为深色模式">
+  <i class="ph ph-circle-half" aria-hidden="true"></i>
+</button>
+
+<script>
+  const themeButton = document.querySelector<HTMLButtonElement>("[data-c-theme-toggle]");
+
+  const updateThemeLabel = () => {
+    const isDark = document.documentElement.classList.contains("dark");
+    const label = isDark ? "切换为浅色模式" : "切换为深色模式";
+    themeButton?.setAttribute("aria-label", label);
+    themeButton?.setAttribute("title", label);
+  };
+
+  themeButton?.addEventListener("click", () => {
+    const theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // The selected theme still applies when browser storage is unavailable.
+    }
+    window.dispatchEvent(new CustomEvent("theme-change", { detail: theme }));
+    updateThemeLabel();
+  });
+
+  updateThemeLabel();
+  window.addEventListener("theme-change", updateThemeLabel);
+</script>

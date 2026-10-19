@@ -1,0 +1,139 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+import { navItems, siteConfig, uiPresetConfig, withBase } from "@/utils/site";
+import { manifest } from "../manifest";
+
+const currentPath = Astro.url.pathname;
+const pack = uiPresetConfig(manifest.id) as { appearance?: { brandSubtitle?: string } };
+const subtitle = pack.appearance?.brandSubtitle || "私人宇宙";
+const brand = siteConfig.author || siteConfig.name;
+const englishNames: Record<string, string> = {
+  "/": "Entrance",
+  "/articles/": "Journal",
+  "/gallery/": "Photographs",
+  "/videos/": "Moving images",
+  "/recommendations/": "Things I love",
+  "/projects/": "Experiments",
+  "/about/": "About me",
+};
+const aboutItem = navItems.find((item) => item.href === "/about/");
+const aboutHref = aboutItem ? withBase(aboutItem.href) : "";
+---
+
+<header class="c-header" data-c-header>
+  <a class="c-brand" href={withBase("/")} aria-label={`${brand}，首页`}>
+    <span class="c-brand__name">{brand}</span>
+    <span class="c-brand__subtitle">{subtitle}</span>
+  </a>
+
+  <nav class="c-header__actions" aria-label="主导航">
+    <button class="c-header__link c-directory-trigger" data-c-directory-trigger type="button" aria-haspopup="dialog" aria-controls="c-directory" aria-expanded="false">
+      全部内容
+    </button>
+    {aboutItem && <a class="c-header__link c-header__about" href={aboutHref} aria-current={currentPath.startsWith(aboutHref) ? "page" : undefined}>{aboutItem.label}</a>}
+    <ThemeToggle />
+  </nav>
+
+  <dialog id="c-directory" class="c-directory" aria-labelledby="c-directory-title" data-c-directory>
+    <div class="c-directory__header">
+      <a class="c-brand" href={withBase("/")} aria-label={`${brand}，首页`}>
+        <span class="c-brand__name">{brand}</span>
+        <span class="c-brand__subtitle">{subtitle}</span>
+      </a>
+      <button class="c-directory__close c-icon-button" data-c-directory-close type="button" aria-label="关闭目录" autofocus>
+        <i class="ph ph-x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="c-directory__body">
+      <div class="c-directory__intro">
+        <p class="c-directory__eyebrow">A private universe</p>
+        <h2 id="c-directory-title">日常的不同切面。</h2>
+        <p>文字、影像，还有一些<br />值得留在这里的事物。</p>
+      </div>
+      <nav class="c-directory__navigation" aria-label="全部内容">
+        {navItems.map((item, index) => {
+          const href = withBase(item.href);
+          const active = item.href === "/" ? currentPath === withBase("/") : currentPath.startsWith(href);
+          return (
+            <a class="c-directory__item" href={href} aria-current={active ? "page" : undefined}>
+              <span class="c-directory__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span class="c-directory__label">{item.label}</span>
+              <span class="c-directory__english" lang="en">{englishNames[item.href] || "Explore"}</span>
+              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+    <div class="c-directory__footer">
+      <span>{siteConfig.title}</span>
+      <span>{brand} · {new Date().getFullYear()}</span>
+    </div>
+  </dialog>
+</header>
+
+<noscript>
+  <nav class="c-fallback-navigation" aria-label="栏目导航">
+    {navItems.map((item) => <a href={withBase(item.href)}>{item.label}</a>)}
+  </nav>
+</noscript>
+
+<script>
+  const directory = document.querySelector<HTMLDialogElement>("[data-c-directory]");
+  const trigger = document.querySelector<HTMLButtonElement>("[data-c-directory-trigger]");
+  const closeButton = directory?.querySelector<HTMLButtonElement>("[data-c-directory-close]");
+  let previousFocus: HTMLElement | null = null;
+  let previousOverflow = "";
+  let previousPaddingRight = "";
+
+  const closeDirectory = () => {
+    if (directory?.open) directory.close();
+  };
+
+  trigger?.addEventListener("click", () => {
+    if (!directory || directory.open) return;
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : trigger;
+    previousOverflow = document.body.style.overflow;
+    previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
+    trigger.setAttribute("aria-expanded", "true");
+    directory.showModal();
+    directory.setAttribute("aria-modal", "true");
+    closeButton?.focus({ preventScroll: true });
+  });
+
+  closeButton?.addEventListener("click", closeDirectory);
+  directory?.addEventListener("close", () => {
+    trigger?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = previousOverflow;
+    document.body.style.paddingRight = previousPaddingRight;
+    previousFocus?.focus({ preventScroll: true });
+  });
+
+  directory?.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (!directory) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeDirectory();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(directory.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]'));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  });
+
+  directory?.querySelectorAll("a[href]").forEach((link) => {
+    link.addEventListener("click", closeDirectory);
+  });
+</script>

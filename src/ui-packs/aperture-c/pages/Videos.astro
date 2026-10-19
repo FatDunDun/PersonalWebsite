@@ -1,0 +1,35 @@
+---
+import { videoItems } from "@/data/videos";
+import { assetUrl, imageUrl, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.videos;
+---
+
+<section class="c-page c-video-page" aria-labelledby="c-page-title">
+  <header class="c-page-heading">
+    <div><p class="c-kicker">{pageCopy.kicker}</p><h1 id="c-page-title">{pageCopy.title}<span class="c-title-period">.</span></h1></div>
+    <p class="c-page-intro">{pageCopy.description}</p>
+  </header>
+  <div class="c-index-label"><span>动态 / Moments in motion</span><span>{String(videoItems.length).padStart(2, "0")} 段</span></div>
+  {videoItems.length ? (
+    <div class="c-video-grid">
+      {videoItems.map((item, index) => (
+        <article class="c-video-entry">
+          <div class="c-video-screen"><video controls playsinline preload="metadata" poster={item.poster ? imageUrl(item.poster, { width: 1280 }) : undefined} src={assetUrl(item.video)} aria-label={item.title}></video></div>
+          <div class="c-video-caption">
+            <span class="c-entry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <div><h2>{item.title}</h2><p>{item.description}</p></div>
+            <time datetime={item.date}>{item.date}</time>
+          </div>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <div class="c-video-empty">
+      <p class="c-small-label">A moment, yet to begin</p>
+      <h2>让时间，慢一点。</h2>
+      <p>这里还没有影像。下一段值得留下的日常，会在这里播放。</p>
+    </div>
+  )}
+  <a class="c-return-link" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回空间</a>
+</section>

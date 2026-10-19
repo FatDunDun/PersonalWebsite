@@ -1,0 +1,130 @@
+---
+import { getCollection } from "astro:content";
+import { galleryItems } from "@/data/gallery";
+import { projects } from "@/data/projects";
+import { uiPresetConfig, withBase } from "@/utils/site";
+import { manifest } from "../manifest";
+import stageDesktop from "../assets/stage-desktop.webp?url";
+import stageMobile from "../assets/stage-mobile.webp?url";
+import writingImage from "../assets/chapter-writing.webp?url";
+import makingImage from "../assets/chapter-making.webp?url";
+
+const posts = (await getCollection("posts", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+const isPersonalPhotoImage = (image = "") => {
+  try { return new URL(image, "https://assets.invalid").pathname.startsWith("/personal-photo/"); }
+  catch { return false; }
+};
+const frames = galleryItems.filter((item) => isPersonalPhotoImage(item.image));
+const pack = uiPresetConfig(manifest.id) as { appearance?: { chapters?: Record<string, { title: string; description: string }> } };
+const presentation = pack.appearance?.chapters;
+const chapters = [
+  { id: "light", label: "影像", title: presentation?.light?.title || "光的余温", description: presentation?.light?.description || "每一次观看，\n都打开一个新的切面。", href: withBase("/gallery/"), context: `${frames.length} 帧生活切片`, image: null },
+  { id: "writing", label: "文字", title: presentation?.writing?.title || "缓慢发生", description: presentation?.writing?.description || "让散落的念头，\n在时间里慢慢成形。", href: withBase("/articles/"), context: `${posts.length} 篇留给时间的手记`, image: writingImage },
+  { id: "making", label: "项目", title: presentation?.making?.title || "造物的片刻", description: presentation?.making?.description || "从一个小小的想法，\n到一件真实的事物。", href: withBase("/projects/"), context: `${projects.length} 个持续生长的实验`, image: makingImage },
+];
+---
+
+<section class="c-stage" data-c-stage aria-label="私人宇宙的三个切面">
+  <div class="c-stage__canvas" aria-hidden="true">
+    <picture class="c-stage__architecture">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset={stageMobile} />
+      <img src={stageDesktop} alt="" width="1500" height="1050" fetchpriority="high" decoding="sync" />
+    </picture>
+    <div class="c-stage__window">
+      {chapters.map((chapter, index) => chapter.image && (
+        <img class="c-stage__chapter-image" data-c-scene={index} src={chapter.image} alt="" width="1536" height="1024" loading="eager" decoding="async" />
+      ))}
+    </div>
+  </div>
+
+  <div class="c-stage__stories" aria-live="polite" aria-atomic="true">
+    {chapters.map((chapter, index) => (
+      <div class="c-stage__story" id={`c-story-${index}`} role="tabpanel" aria-labelledby={`c-chapter-${index}`} data-c-story={index} hidden={index !== 0}>
+        <p class="c-stage__category">{chapter.label}</p>
+        <h1 class="c-stage__title">{chapter.title}</h1>
+        <p class="c-stage__description">{chapter.description}</p>
+        <span class="c-visually-hidden">{chapter.context}</span>
+      </div>
+    ))}
+  </div>
+
+  <a class="c-stage__enter" data-c-enter href={chapters[0].href} aria-label={`进入${chapters[0].label}：${chapters[0].title}`}>
+    <span>进入</span><i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+  </a>
+
+  <div class="c-stage__controls">
+    <div class="c-chapters" role="tablist" aria-label="选择章节" data-c-chapters>
+      {chapters.map((chapter, index) => (
+        <button class="c-chapters__item" id={`c-chapter-${index}`} role="tab" type="button" aria-selected={index === 0 ? "true" : "false"} aria-controls={`c-story-${index}`} tabindex={index === 0 ? 0 : -1} data-c-chapter={index} data-href={chapter.href} data-label={chapter.label} data-title={chapter.title}>
+          <span class="c-chapters__point" aria-hidden="true"></span>
+          <span>{chapter.title}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <p class="c-stage__hint"><span class="c-stage__hint-desktop">拖动选择 · 点击进入</span><span class="c-stage__hint-mobile">轻滑切换 · 点击进入</span></p>
+  <noscript><nav class="c-stage__no-script" aria-label="探索内容">{chapters.slice(1).map((chapter) => <a href={chapter.href}>{chapter.label}</a>)}</nav></noscript>
+</section>
+
+<script>
+  const stage = document.querySelector<HTMLElement>("[data-c-stage]");
+  if (stage) {
+    const tabs = Array.from(stage.querySelectorAll<HTMLButtonElement>("[data-c-chapter]"));
+    const stories = Array.from(stage.querySelectorAll<HTMLElement>("[data-c-story]"));
+    const scenes = Array.from(stage.querySelectorAll<HTMLImageElement>("[data-c-scene]"));
+    const enter = stage.querySelector<HTMLAnchorElement>("[data-c-enter]")!;
+    let active = 0;
+    const select = (index: number, focus = false) => {
+      active = (index + tabs.length) % tabs.length;
+      stage.dataset.chapter = String(active);
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === active));
+        tab.tabIndex = i === active ? 0 : -1;
+      });
+      stories.forEach((story, i) => { story.hidden = i !== active; });
+      scenes.forEach((scene) => { scene.classList.toggle("is-selected", Number(scene.dataset.cScene) === active); });
+      enter.href = tabs[active].dataset.href!;
+      enter.setAttribute("aria-label", `进入${tabs[active].dataset.label}：${tabs[active].dataset.title}`);
+      if (focus) tabs[active].focus({ preventScroll: true });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(index));
+      tab.addEventListener("keydown", (event) => {
+        const next = event.key === "ArrowRight" ? active + 1 : event.key === "ArrowLeft" ? active - 1 : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
+        if (next !== null) { event.preventDefault(); select(next, true); }
+      });
+    });
+    let pointerStart: { x: number; y: number; id: number } | null = null;
+    const isControl = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("a, button, dialog"));
+    stage.addEventListener("pointerdown", (event) => {
+      if (isControl(event.target) || event.button !== 0) return;
+      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+    stage.addEventListener("pointerup", (event) => {
+      if (!pointerStart || pointerStart.id !== event.pointerId) return;
+      const dx = event.clientX - pointerStart.x;
+      const dy = event.clientY - pointerStart.y;
+      pointerStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) select(active + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", () => { pointerStart = null; });
+    stage.addEventListener("pointerleave", () => { pointerStart = null; });
+    let wheelAmount = 0;
+    let wheelAt = 0;
+    let lastSelection = 0;
+    stage.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.metaKey || isControl(event.target)) return;
+      const now = performance.now();
+      if (now - lastSelection < 900) return;
+      if (now - wheelAt > 180) wheelAmount = 0;
+      wheelAt = now;
+      wheelAmount += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (Math.abs(wheelAmount) > 75) {
+        select(active + (wheelAmount > 0 ? 1 : -1));
+        lastSelection = now;
+        wheelAmount = 0;
+      }
+    }, { passive: true });
+  }
+</script>

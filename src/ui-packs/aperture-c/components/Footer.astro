@@ -1,0 +1,16 @@
+---
+import { siteConfig, withBase } from "@/utils/site";
+---
+
+<footer class="c-footer">
+  <div class="c-footer__signature">
+    <a class="c-footer__brand" href={withBase("/")}>{siteConfig.author || siteConfig.name}</a>
+    <p>{siteConfig.title}</p>
+  </div>
+  <div class="c-footer__meta">
+    <span>© {new Date().getFullYear()} {siteConfig.author}{siteConfig.footerNote && <> · {siteConfig.footerNote}</>}</span>
+    <a class="c-footer__back" href="#c-main" aria-label="回到页面顶部">
+      <span>回到顶部</span><i class="ph ph-arrow-up" aria-hidden="true"></i>
+    </a>
+  </div>
+</footer>

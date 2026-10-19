@@ -1,0 +1,18 @@
+---
+import "@phosphor-icons/web/regular";
+import "./styles.css";
+import Header from "./components/Header.astro";
+import Footer from "./components/Footer.astro";
+import { withBase } from "@/utils/site";
+
+const isHome = Astro.url.pathname === withBase("/");
+---
+
+<div class="c-shell" data-c-shell data-home={String(isHome)}>
+  <a class="c-skip-link" href="#c-main">跳转到主要内容</a>
+  <Header />
+  <main id="c-main" class="c-main" tabindex="-1">
+    <slot />
+  </main>
+  {!isHome && <Footer />}
+</div>

@@ -22,6 +22,14 @@ npm run dev
 
 开发服务器启动后，在浏览器打开终端输出的本地地址，通常是 `http://localhost:4321`。
 
+UI C「日光之间」使用独立的浅色建筑空间、横向视窗与三章节首页。预览命令：
+
+```bash
+npm run dev:aperture
+```
+
+默认地址为 `http://localhost:4323`。首页支持点击章节、方向键、拖动和轻滑切换；各栏目继续读取共享内容。C 的样式、组件和生成素材位于 `src/ui-packs/aperture-c/`，首页短句可在管理页的 UI C 外观参数中编辑。此命令仅选择本地预览，持久默认 UI 由 `siteSettings.ui.activePreset` 控制。
+
 ## 构建
 
 ```bash
@@ -266,6 +274,8 @@ PUBLIC_WALINE_SERVER_URL="https://your-waline.vercel.app"
 这些值会在 GitHub Actions 构建时注入到 Astro。保存变量后，重新运行一次 Pages workflow 或推送一次提交，文章页底部就会显示 Waline 留言区。
 
 本地可以创建 `.env` 文件保存这些值，`.env` 已加入 `.gitignore`，不会被提交。
+
+新的 Git worktree 不会自动复制被忽略的 `.env` / `.env.local`。在新工作树预览时也要配置 `PUBLIC_WALINE_SERVER_URL`，否则文章底部会显示评论未启用；线上仍使用 GitHub Actions 的同名仓库变量。
 
 ## 部署到 GitHub Pages
 

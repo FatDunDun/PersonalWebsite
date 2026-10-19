@@ -1,0 +1,116 @@
+---
+import { galleryItems } from "@/data/gallery";
+import { assetUrl, imageUrl, imageSrcSet, pageConfig, withBase } from "@/utils/site";
+
+const isPersonalPhotoImage = (image = "") => {
+  if (image.startsWith("/personal-photo/")) return true;
+  if (/^https?:\/\//.test(image)) {
+    try { return new URL(image).pathname.startsWith("/personal-photo/"); }
+    catch { return false; }
+  }
+  return false;
+};
+const personalPhotoItems = galleryItems.filter((item) => isPersonalPhotoImage(item.image));
+const pageCopy = pageConfig.gallery;
+---
+
+<section class="c-page c-gallery-page" aria-labelledby="c-page-title">
+  <header class="c-page-heading">
+    <div><p class="c-kicker">{pageCopy.kicker}</p><h1 id="c-page-title">{pageCopy.title}<span class="c-title-period">.</span></h1></div>
+    <p class="c-page-intro">{pageCopy.description}</p>
+  </header>
+  <div class="c-index-label"><span>影像 / A collection of moments</span><span>{String(personalPhotoItems.length).padStart(2, "0")} 帧</span></div>
+  <div class="c-gallery-wall">
+    {personalPhotoItems.map((item, index) => (
+      <figure class:list={["c-gallery-frame", `c-gallery-frame--${item.height}`]}>
+        <a class="c-gallery-open" href={assetUrl(item.image)} data-c-photo data-c-index={index} data-c-title={item.title} data-c-description={item.description} aria-label={`放大查看：${item.title}`}>
+          <img src={imageUrl(item.image, { width: 1280 })} srcset={imageSrcSet(item.image)} sizes="(max-width: 700px) 100vw, 60vw" alt={item.title} loading="lazy" decoding="async" />
+          <span class="c-photo-expand" aria-hidden="true">展开 <i class="ph ph-arrow-up-right"></i></span>
+        </a>
+        <figcaption>
+          <span class="c-entry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <div><h2>{item.title}</h2><p>{item.description}</p></div>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  {!personalPhotoItems.length && <p class="c-empty-state">等待下一束值得留下的光。</p>}
+  <a class="c-return-link" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回空间</a>
+</section>
+
+<dialog class="c-lightbox" data-c-lightbox aria-label="照片查看器">
+  <div class="c-lightbox-toolbar">
+    <span class="c-lightbox-counter" data-c-photo-counter aria-live="polite"></span>
+    <button class="c-lightbox-close" type="button" data-c-photo-close aria-label="关闭照片查看器" autofocus>关闭 <i class="ph ph-x" aria-hidden="true"></i></button>
+  </div>
+  <figure class="c-lightbox-figure">
+    <img data-c-photo-image alt="" />
+    <p class="c-lightbox-error" data-c-photo-error hidden>这张照片暂时没有载入。<a data-c-photo-original target="_blank" rel="noopener noreferrer">打开原图 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></p>
+    <figcaption><h2 data-c-photo-title></h2><p data-c-photo-description></p></figcaption>
+  </figure>
+  <div class="c-lightbox-controls">
+    <button type="button" data-c-photo-prev aria-label="上一张照片"><i class="ph ph-arrow-left" aria-hidden="true"></i> 上一张</button>
+    <span>方向键切换 · Esc 关闭</span>
+    <button type="button" data-c-photo-next aria-label="下一张照片">下一张 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("[data-c-lightbox]");
+  const photos = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-c-photo]"));
+  if (dialog && photos.length) {
+    const image = dialog.querySelector<HTMLImageElement>("[data-c-photo-image]")!;
+    const title = dialog.querySelector<HTMLElement>("[data-c-photo-title]")!;
+    const description = dialog.querySelector<HTMLElement>("[data-c-photo-description]")!;
+    const counter = dialog.querySelector<HTMLElement>("[data-c-photo-counter]")!;
+    const previous = dialog.querySelector<HTMLButtonElement>("[data-c-photo-prev]")!;
+    const next = dialog.querySelector<HTMLButtonElement>("[data-c-photo-next]")!;
+    const errorMessage = dialog.querySelector<HTMLElement>("[data-c-photo-error]")!;
+    const originalLink = dialog.querySelector<HTMLAnchorElement>("[data-c-photo-original]")!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+    let oldOverflow = "";
+    const showPhoto = (index: number) => {
+      current = (index + photos.length) % photos.length;
+      const photo = photos[current];
+      errorMessage.hidden = true;
+      image.hidden = false;
+      image.src = photo.href;
+      image.alt = photo.dataset.cTitle || "";
+      originalLink.href = photo.href;
+      title.textContent = photo.dataset.cTitle || "";
+      description.textContent = photo.dataset.cDescription || "";
+      counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
+      previous.disabled = next.disabled = photos.length < 2;
+    };
+    photos.forEach((photo, index) => photo.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = photo;
+      showPhoto(index);
+      oldOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      dialog.showModal();
+    }));
+    dialog.querySelector("[data-c-photo-close]")?.addEventListener("click", () => dialog.close());
+    image.addEventListener("error", () => {
+      if (!dialog.open) return;
+      image.hidden = true;
+      errorMessage.hidden = false;
+    });
+    previous.addEventListener("click", () => showPhoto(current - 1));
+    next.addEventListener("click", () => showPhoto(current + 1));
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showPhoto(current + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+    dialog.addEventListener("close", () => {
+      document.documentElement.style.overflow = oldOverflow;
+      image.removeAttribute("src");
+      opener?.focus({ preventScroll: true });
+    });
+  }
+</script>

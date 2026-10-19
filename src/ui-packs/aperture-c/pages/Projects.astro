@@ -1,0 +1,34 @@
+---
+import { projects } from "@/data/projects";
+import { navItems, withBase } from "@/utils/site";
+
+const pageCopy = {
+  kicker: "Projects / small experiments",
+  title: navItems.find((item) => item.href === "/projects/")?.label || "项目",
+  description: "一些想法，逐渐成为可以使用的东西。这里存放写过的代码、做过的工具，以及仍在继续的实验。",
+};
+---
+
+<section class="c-page c-projects-page" aria-labelledby="c-page-title">
+  <header class="c-page-heading">
+    <div><p class="c-kicker">{pageCopy.kicker}</p><h1 id="c-page-title">{pageCopy.title}<span class="c-title-period">.</span></h1></div>
+    <p class="c-page-intro">{pageCopy.description}</p>
+  </header>
+  <div class="c-index-label"><span>造物 / Selected experiments</span><span>{String(projects.length).padStart(2, "0")} 项</span></div>
+  <div class="c-project-list">
+    {projects.map((project, index) => {
+      const external = /^https?:\/\//.test(project.link);
+      const href = project.link.startsWith("/") ? withBase(project.link) : project.link;
+      return (
+        <a class="c-project-entry" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+          <span class="c-entry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <div class="c-project-name"><h2>{project.name}</h2><span>{project.year}</span></div>
+          <div class="c-project-description"><p>{project.description}</p><ul class="c-inline-tags" aria-label="技术与方向">{project.tags.map((tag) => <li>{tag}</li>)}</ul></div>
+          <span class="c-project-open">查看项目 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
+        </a>
+      );
+    })}
+  </div>
+  {!projects.length && <p class="c-empty-state">新的想法正在发生。</p>}
+  <a class="c-return-link" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回空间</a>
+</section>

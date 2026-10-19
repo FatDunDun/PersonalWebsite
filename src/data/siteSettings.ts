@@ -1,7 +1,7 @@
 export const siteSettings = {
   "schemaVersion": 2,
   "ui": {
-    "activePreset": "classic",
+    "activePreset": "aperture",
     "presets": {
       "classic": {
         "displayName": "经典沉浸版",
@@ -10,6 +10,18 @@ export const siteSettings = {
           "homeHero": {
             "backgroundImage": "https://pub-f391fe6f8e924935bcda42a0b88e5143.r2.dev/personal-photo/1782816543016-bg-marrird-01-2d81aa84.jpg",
             "focalPoint": "center center"
+          }
+        }
+      },
+      "aperture": {
+        "displayName": "日光之间",
+        "settingsVersion": 1,
+        "appearance": {
+          "brandSubtitle": "私人宇宙",
+          "chapters": {
+            "light": { "title": "光的余温", "description": "每一次观看，\n都打开一个新的切面。" },
+            "writing": { "title": "缓慢发生", "description": "让散落的念头，\n在时间里慢慢成形。" },
+            "making": { "title": "造物的片刻", "description": "从一个小小的想法，\n到一件真实的事物。" }
           }
         }
       },

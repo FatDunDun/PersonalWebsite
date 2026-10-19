@@ -1,0 +1,57 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import Comments from "../components/Comments.astro";
+import { formatDate } from "@/utils/format";
+import { assetUrl, imageUrl, imageSrcSet, pageConfig, withBase } from "@/utils/site";
+import readingWater from "../assets/reading-water.webp?url";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+
+const { post } = Astro.props as Props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((heading) => heading.depth === 2);
+const readingMinutes = Math.max(1, Math.ceil((post.body || "").length / 400));
+---
+
+<article class="c-page c-reading-page">
+  <div class="c-reading-topbar">
+    <a class="c-reading-back" href={withBase("/articles/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回{pageConfig.articles.title}</a>
+    <div class="c-reading-meta">
+      <p class="c-kicker">{pageConfig.articles.title}<span aria-hidden="true"> · </span><time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time></p>
+      <span>约 {readingMinutes} 分钟阅读</span>
+      {post.data.updatedDate && <span>更新于 <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time></span>}
+      {post.data.tags.length > 0 && <ul class="c-reading-tags" aria-label="文章标签">{post.data.tags.map((tag) => <li>{tag}</li>)}</ul>}
+    </div>
+  </div>
+
+  <header class="c-reading-context">
+    <div class="c-reading-titleblock">
+      <h1>{post.data.title}</h1>
+      <p class="c-reading-description">{post.data.description}</p>
+    </div>
+    {post.data.cover ? (
+      <a class="c-reading-aperture c-reading-cover" href={assetUrl(post.data.cover)} target="_blank" rel="noopener noreferrer" aria-label="查看文章封面原图">
+        <img src={imageUrl(post.data.cover, { width: 480 })} srcset={imageSrcSet(post.data.cover, [320, 480, 768])} sizes="(max-width: 700px) 160px, 200px" alt={`《${post.data.title}》封面`} decoding="async" />
+      </a>
+    ) : (
+      <div class="c-reading-aperture" aria-hidden="true">
+        <img src={readingWater} width="1774" height="887" alt="" decoding="async" />
+      </div>
+    )}
+  </header>
+
+  <div class:list={["c-reading-grid", { "has-outline": sections.length > 1 }]}>
+    {sections.length > 1 && (
+      <nav class="c-reading-outline" aria-label="文章目录">
+        <span class="c-small-label">这一篇里</span>
+        {sections.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}
+      </nav>
+    )}
+    <div class="c-reading-body">
+      <div class="c-prose"><Content /></div>
+      <Comments pageId={post.id} />
+    </div>
+  </div>
+</article>

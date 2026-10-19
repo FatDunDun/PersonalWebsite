@@ -1,0 +1,16 @@
+---
+import stageDesktop from "./assets/stage-desktop.webp?url";
+import stageMobile from "./assets/stage-mobile.webp?url";
+import { withBase } from "@/utils/site";
+
+const isHome = Astro.url.pathname === withBase("/");
+---
+
+{
+  isHome && (
+    <>
+      <link rel="preload" as="image" href={stageDesktop} media="(min-width: 768px), (orientation: landscape)" fetchpriority="high" />
+      <link rel="preload" as="image" href={stageMobile} media="(max-width: 767px) and (orientation: portrait)" fetchpriority="high" />
+    </>
+  )
+}

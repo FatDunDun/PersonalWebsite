@@ -1,0 +1,35 @@
+---
+import { imageUrl, imageSrcSet, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.about;
+const summary = Array.isArray(pageCopy.summary) && pageCopy.summary.length ? pageCopy.summary : [pageCopy.description].filter(Boolean);
+const focus = Array.isArray(pageCopy.focus) ? pageCopy.focus.filter(Boolean) : [];
+const links = Array.isArray(pageCopy.links) ? pageCopy.links.filter((item) => item?.label && item?.href) : [];
+const facts = [
+  { label: "角色", value: pageCopy.role },
+  { label: "公司", value: pageCopy.company },
+  { label: "邮箱", value: pageCopy.email, href: pageCopy.email ? `mailto:${pageCopy.email}` : "" },
+  { label: "所在地", value: pageCopy.location },
+].filter((item) => item.value);
+---
+
+<section class="c-page c-about-page" aria-labelledby="c-page-title">
+  <header class="c-page-heading">
+    <div><p class="c-kicker">{pageCopy.kicker}</p><h1 id="c-page-title">{pageCopy.title}<span class="c-title-period">.</span></h1></div>
+    <p class="c-page-intro">{pageCopy.description}</p>
+  </header>
+  <div class="c-about-grid">
+    <aside class="c-about-aside">
+      {pageCopy.image && <div class="c-about-image"><img src={imageUrl(pageCopy.image, { width: 960 })} srcset={imageSrcSet(pageCopy.image, [480, 768, 1280])} sizes="(max-width: 760px) 100vw, 32vw" alt={pageCopy.imageAlt || pageCopy.title} decoding="async" /></div>}
+      <dl class="c-profile-facts">
+        {facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.href ? <a href={fact.href}>{fact.value}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a> : fact.value}</dd></div>)}
+      </dl>
+    </aside>
+    <div class="c-about-body">
+      <section class="c-about-section"><p class="c-small-label">01 / Profile</p><h2>在这里，留下一点自己。</h2><div class="c-prose">{summary.map((paragraph) => <p>{paragraph}</p>)}</div></section>
+      {focus.length > 0 && <section class="c-about-section"><p class="c-small-label">02 / Current interests</p><h2>持续关注</h2><ul class="c-focus-list">{focus.map((item, index) => <li><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p>{item}</p></li>)}</ul></section>}
+      {links.length > 0 && <section class="c-about-section"><p class="c-small-label">03 / Elsewhere</p><h2>也可以在这里找到我</h2><div class="c-profile-links">{links.map((link) => { const external = /^https?:\/\//.test(link.href); return <a href={link.href.startsWith("/") ? withBase(link.href) : link.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{link.label}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>; })}</div></section>}
+    </div>
+  </div>
+  <a class="c-return-link" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回空间</a>
+</section>

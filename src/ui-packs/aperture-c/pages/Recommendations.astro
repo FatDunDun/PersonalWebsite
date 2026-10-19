@@ -1,0 +1,53 @@
+---
+import { recommendations } from "@/data/recommendations";
+import { imageUrl, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.recommendations;
+const categories = [
+  { id: "book", label: "书籍" },
+  { id: "film", label: "影视" },
+  { id: "music", label: "音乐" },
+  { id: "game", label: "游戏" },
+  { id: "other", label: "其他" },
+];
+const groups = categories.map((category) => ({ ...category, items: recommendations.filter((item) => item.category === category.id) })).filter((group) => group.items.length);
+const resolveLink = (link: string) => link.startsWith("/") ? withBase(link) : link;
+---
+
+<section class="c-page c-recommendations-page" aria-labelledby="c-page-title">
+  <header class="c-page-heading">
+    <div><p class="c-kicker">{pageCopy.kicker}</p><h1 id="c-page-title">{pageCopy.title}<span class="c-title-period">.</span></h1></div>
+    <p class="c-page-intro">{pageCopy.description}</p>
+  </header>
+  <nav class="c-category-index" aria-label="推荐分类">
+    {groups.map((group) => <a href={`#${group.id}`}><span>{group.label}</span><sup>{String(group.items.length).padStart(2, "0")}</sup></a>)}
+  </nav>
+  <div class="c-recommendation-groups">
+    {groups.map((group) => (
+      <section id={group.id} class="c-recommendation-group" aria-labelledby={`c-category-${group.id}`}>
+        <header class="c-group-heading"><p class="c-kicker">{group.id}</p><h2 id={`c-category-${group.id}`}>{group.label}</h2></header>
+        <div class="c-recommendation-grid">
+          {group.items.map((item) => {
+            const link = item.link && item.link !== "#" ? resolveLink(item.link) : "";
+            const external = /^https?:\/\//.test(link);
+            return (
+              <article class="c-recommendation-entry">
+                <div class="c-recommendation-image">
+                  {item.image ? <img src={imageUrl(item.image, { width: 768 })} alt={item.title} loading="lazy" decoding="async" /> : <span class="c-cover-placeholder">{item.title}</span>}
+                </div>
+                <div class="c-recommendation-copy">
+                  <div class="c-recommendation-meta"><p>{[item.creator, item.year].filter(Boolean).join(" · ")}</p>{item.rating && <span class="c-rating" aria-label={`个人评分 ${item.rating} 分`}>{item.rating}<small> / 10</small></span>}</div>
+                  <h3>{link ? <a href={link} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{item.title}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a> : item.title}</h3>
+                  <p class="c-recommendation-description">{item.description}</p>
+                  {item.tags?.length > 0 && <ul class="c-inline-tags" aria-label="标签">{item.tags.map((tag) => <li>{tag}</li>)}</ul>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+  {!recommendations.length && <p class="c-empty-state">喜欢的事物，值得慢慢收集。</p>}
+  <a class="c-return-link" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回空间</a>
+</section>

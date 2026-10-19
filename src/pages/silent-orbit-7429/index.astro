@@ -6,6 +6,7 @@ import { projects } from "@/data/projects";
 import { recommendations } from "@/data/recommendations";
 import { siteSettings } from "@/data/siteSettings";
 import { uiPresetCatalog } from "@/ui-packs/catalog.mjs";
+import { isSharedSettingsFieldSupported } from "@/ui-packs/admin-capabilities.mjs";
 import { UI_PRESET_DISPLAY_NAME_FIELD } from "@/ui-packs/settings-contract.mjs";
 import { videoItems } from "@/data/videos";
 import { getCollection } from "astro:content";
@@ -24,6 +25,15 @@ const uiPresetOptions = Object.values(uiPresetCatalog);
 const currentBuildPreset = import.meta.env.PUBLIC_UI_PRESET || siteSettings.ui.activePreset;
 const currentBuildPresetOption = uiPresetOptions.find((preset) => preset.id === currentBuildPreset);
 const onlineDefaultPresetOption = uiPresetOptions.find((preset) => preset.id === siteSettings.ui.activePreset);
+const sharedSettingsControlProps = (key) => ({
+  "data-shared-setting": key,
+  hidden: !isSharedSettingsFieldSupported(currentBuildPresetOption, key),
+});
+const sharedSettingsGroupProps = (keys) => ({
+  "data-shared-settings-group": "",
+  hidden: !keys.some((key) => isSharedSettingsFieldSupported(currentBuildPresetOption, key)),
+});
+const sharedSettingsLabel = (key, fallback) => currentBuildPresetOption?.sharedSettingsLabels?.[key] || fallback;
 const uiPresetDisplayName = (preset) =>
   String(siteSettings.ui?.presets?.[preset?.id]?.displayName || "").trim() ||
   preset?.label ||
@@ -394,8 +404,18 @@ const initialData = {
           0 9px 24px color-mix(in srgb, var(--orbit-accent) 10%, transparent);
       }
 
-      .orbit-view[hidden] {
+      .orbit-view[hidden],
+      [data-shared-setting][hidden],
+      [data-shared-settings-group][hidden] {
         display: none;
+      }
+
+      [data-shared-settings-layout]:has(> [data-shared-settings-group][hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      [data-shared-settings-layout]:has(> [data-shared-settings-group][hidden]) > section {
+        grid-column: 1 / -1;
       }
 
       .orbit-list {
@@ -1913,6 +1933,20 @@ const initialData = {
             <p data-status role="status" aria-live="polite">正在读取公开内容。</p>
           </div>
 
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--line)] px-5 py-3">
+            <label class="flex items-center gap-3 text-sm">
+              <span class="shrink-0 text-[var(--muted)]">编辑主题</span>
+              <select class="orbit-input min-w-44 text-sm" data-editing-ui-select aria-label="编辑主题">
+                {uiPresetOptions.map((preset) => (
+                  <option value={preset.id} selected={currentBuildPreset === preset.id} data-ui-preset-option={preset.id}>
+                    UI {preset.code} · {uiPresetDisplayName(preset)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p class="text-xs leading-5 text-[var(--muted)]">只显示此主题支持的配置。选择编辑对象不会切换线上主题；文章、照片等内容仍然共用。</p>
+          </div>
+
           <div class="orbit-content-layout">
             <section class="orbit-list-panel">
               <div class="orbit-list-heading">
@@ -2247,7 +2281,7 @@ const initialData = {
                       <input class="orbit-input font-mono text-sm" data-gallery-field="image" placeholder="/personal-photo/example.png" />
                       <button class="orbit-button" data-image-pick-target="galleryImage" data-image-pick-section="personalPhotoAssets" type="button">选择图片</button>
                     </div>
-                    <p class="mt-2 text-xs leading-5 text-[var(--muted)]">这里引用 `/personal-photo/` 的照片文件，用于主页和图集展示，不是文章素材。</p>
+                    <p class="mt-2 text-xs leading-5 text-[var(--muted)]">这里引用 `/personal-photo/` 的照片文件，更新图集中的照片，不会替换主题自带的首页场景。</p>
                   </label>
                   <label>
                     <span class="font-mono text-xs text-[var(--muted)]">Card Height</span>
@@ -2407,7 +2441,7 @@ const initialData = {
                   <label>
                     <span class="font-mono text-xs text-[var(--muted)]">Video</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-personal-video-field="video" placeholder="/personal-video/example.mp4" />
-                    <p class="mt-2 text-xs leading-5 text-[var(--muted)]">这里引用 `/personal-video/` 的视频文件，用于主页视频展示，不是文章素材。</p>
+                    <p class="mt-2 text-xs leading-5 text-[var(--muted)]">这里引用 `/personal-video/` 的视频文件，用于视频栏目展示，不是文章素材。</p>
                   </label>
                   <label>
                     <span class="font-mono text-xs text-[var(--muted)]">Poster</span>
@@ -2532,7 +2566,7 @@ const initialData = {
               <div>
                 <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">Site Settings</p>
                 <h2 class="mt-1 text-2xl font-semibold">页面配置</h2>
-                <p class="mt-2 text-sm leading-6 text-[var(--muted)]">共享内容会同步到全部 UI；各 UI 包自己声明并保存专属参数。保存后先进入待同步列表；同一次编辑里的共享内容与 UI 参数会合并成一条页面配置草稿，并一起同步或撤销。</p>
+                <p class="mt-2 text-sm leading-6 text-[var(--muted)]">只显示正在编辑的主题实际支持的资料和参数。共用字段的修改也会应用到其他使用它的主题；保存后先进入待发布改动。</p>
               </div>
               <div class="orbit-actions">
                 <button class="orbit-button orbit-button-primary" data-save-settings type="button">保存共享内容</button>
@@ -2630,7 +2664,7 @@ const initialData = {
                   <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Private Appearance</p>
                   <h3 class="mt-1 text-xl font-semibold">UI 名称与专属参数</h3>
                   <p class="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-                    可以给每个 UI 自定义一个容易识别的名称，并维护它自己的视觉资源与参数。改名不会改变稳定 ID、版本代号，也不会自动切换线上默认版本。
+                    维护当前主题的名称与专属参数。下方资料和栏目文案也会跟随编辑主题筛选；改名或选择编辑对象不会切换线上默认版本。
                   </p>
                 </div>
                 <div class="grid gap-2 sm:grid-cols-[minmax(0,18rem)_auto]">
@@ -2748,132 +2782,135 @@ const initialData = {
               <p class="mt-3 text-xs leading-5 text-[var(--muted)]" data-ui-appearance-status aria-live="polite"></p>
             </section>
 
-            <div class="mt-4 grid gap-4 xl:grid-cols-2">
-              <section class="orbit-field-panel quiet-card p-4">
+            <div class="mt-4 grid gap-4 xl:grid-cols-2" data-shared-settings-layout>
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["site.logoText", "site.name", "site.author", "site.title", "site.description", "site.footerNote"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Shared · Basic</p>
                 <div class="mt-4 grid gap-4 md:grid-cols-2">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">Logo 字母</span>
+                  <label class="block" {...sharedSettingsControlProps("site.logoText")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="site.logoText" data-setting-default-label="Logo 字母">{sharedSettingsLabel("site.logoText", "Logo 字母")}</span>
                     <input class="orbit-input mt-2" data-settings-field="site.logoText" maxlength="4" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">网站名称</span>
+                  <label class="block" {...sharedSettingsControlProps("site.name")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="site.name" data-setting-default-label="网站名称">{sharedSettingsLabel("site.name", "网站名称")}</span>
                     <input class="orbit-input mt-2" data-settings-field="site.name" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">作者</span>
+                  <label class="block" {...sharedSettingsControlProps("site.author")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="site.author" data-setting-default-label="作者">{sharedSettingsLabel("site.author", "作者")}</span>
                     <input class="orbit-input mt-2" data-settings-field="site.author" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">SEO 标题</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("site.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="site.title" data-setting-default-label="SEO 标题">{sharedSettingsLabel("site.title", "SEO 标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="site.title" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">SEO 描述 / 页脚描述</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("site.description")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="site.description" data-setting-default-label="SEO 描述 / 页脚描述">{sharedSettingsLabel("site.description", "SEO 描述 / 页脚描述")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="site.description"></textarea>
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">页脚备注</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("site.footerNote")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="site.footerNote" data-setting-default-label="页脚备注">{sharedSettingsLabel("site.footerNote", "页脚备注")}</span>
                     <input class="orbit-input mt-2" data-settings-field="site.footerNote" placeholder="Built with Astro." />
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["home.badge", "home.headline", "home.intro", "home.primaryButton.label", "home.primaryButton.href", "home.secondaryButton.label", "home.secondaryButton.href"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Shared · Home Content</p>
                 <div class="mt-4 grid gap-4 md:grid-cols-2">
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">首页标签</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("home.badge")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.badge" data-setting-default-label="首页标签">{sharedSettingsLabel("home.badge", "首页标签")}</span>
                     <input class="orbit-input mt-2" data-settings-field="home.badge" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">首页大标题</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("home.headline")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.headline" data-setting-default-label="首页大标题">{sharedSettingsLabel("home.headline", "首页大标题")}</span>
                     <textarea class="orbit-input mt-2 min-h-20 text-lg" data-settings-field="home.headline"></textarea>
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">首页简介</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("home.intro")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.intro" data-setting-default-label="首页简介">{sharedSettingsLabel("home.intro", "首页简介")}</span>
                     <textarea class="orbit-input mt-2 min-h-28" data-settings-field="home.intro"></textarea>
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">主按钮文字</span>
+                  <label class="block" {...sharedSettingsControlProps("home.primaryButton.label")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.primaryButton.label" data-setting-default-label="主按钮文字">{sharedSettingsLabel("home.primaryButton.label", "主按钮文字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="home.primaryButton.label" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">主按钮链接</span>
+                  <label class="block" {...sharedSettingsControlProps("home.primaryButton.href")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.primaryButton.href" data-setting-default-label="主按钮链接">{sharedSettingsLabel("home.primaryButton.href", "主按钮链接")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="home.primaryButton.href" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">次按钮文字</span>
+                  <label class="block" {...sharedSettingsControlProps("home.secondaryButton.label")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.secondaryButton.label" data-setting-default-label="次按钮文字">{sharedSettingsLabel("home.secondaryButton.label", "次按钮文字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="home.secondaryButton.label" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">次按钮链接</span>
+                  <label class="block" {...sharedSettingsControlProps("home.secondaryButton.href")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.secondaryButton.href" data-setting-default-label="次按钮链接">{sharedSettingsLabel("home.secondaryButton.href", "次按钮链接")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="home.secondaryButton.href" />
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["home.codePath", "home.codeFile", "codeLinesText", "home.marginKicker", "home.marginNumber", "home.marginTitle", "home.marginDescription"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Home Notes</p>
                 <div class="mt-4 grid gap-4 md:grid-cols-2">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">代码路径</span>
+                  <label class="block" {...sharedSettingsControlProps("home.codePath")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.codePath" data-setting-default-label="代码路径">{sharedSettingsLabel("home.codePath", "代码路径")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="home.codePath" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">代码文件名</span>
+                  <label class="block" {...sharedSettingsControlProps("home.codeFile")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.codeFile" data-setting-default-label="代码文件名">{sharedSettingsLabel("home.codeFile", "代码文件名")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="home.codeFile" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">代码卡片内容</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("codeLinesText")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="codeLinesText" data-setting-default-label="代码卡片内容">{sharedSettingsLabel("codeLinesText", "代码卡片内容")}</span>
                     <textarea class="orbit-input mt-2 min-h-28 font-mono text-sm" data-settings-field="codeLinesText" placeholder="type|Memory = ..."></textarea>
                     <p class="mt-2 text-xs leading-5 text-[var(--muted)]">每行一个：标签|内容。例如：loop|observe → write → ship → remember</p>
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">边注标签</span>
+                  <label class="block" {...sharedSettingsControlProps("home.marginKicker")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.marginKicker" data-setting-default-label="边注标签">{sharedSettingsLabel("home.marginKicker", "边注标签")}</span>
                     <input class="orbit-input mt-2" data-settings-field="home.marginKicker" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">边注编号</span>
+                  <label class="block" {...sharedSettingsControlProps("home.marginNumber")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.marginNumber" data-setting-default-label="边注编号">{sharedSettingsLabel("home.marginNumber", "边注编号")}</span>
                     <input class="orbit-input mt-2" data-settings-field="home.marginNumber" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">边注标题</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("home.marginTitle")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.marginTitle" data-setting-default-label="边注标题">{sharedSettingsLabel("home.marginTitle", "边注标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="home.marginTitle" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">边注描述</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("home.marginDescription")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="home.marginDescription" data-setting-default-label="边注描述">{sharedSettingsLabel("home.marginDescription", "边注描述")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="home.marginDescription"></textarea>
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["anniversary.label", "anniversary.title", "anniversary.startAt"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Anniversary</p>
                 <div class="mt-4 grid gap-4">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">纪念日标题</span>
+                  <label class="block" {...sharedSettingsControlProps("anniversary.label")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="anniversary.label" data-setting-default-label="纪念日标题">{sharedSettingsLabel("anniversary.label", "纪念日标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="anniversary.label" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">纪念日文案</span>
+                  <label class="block" {...sharedSettingsControlProps("anniversary.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="anniversary.title" data-setting-default-label="纪念日文案">{sharedSettingsLabel("anniversary.title", "纪念日文案")}</span>
                     <input class="orbit-input mt-2" data-settings-field="anniversary.title" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">开始时间 ISO</span>
+                  <label class="block" {...sharedSettingsControlProps("anniversary.startAt")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="anniversary.startAt" data-setting-default-label="开始时间 ISO">{sharedSettingsLabel("anniversary.startAt", "开始时间 ISO")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="anniversary.startAt" placeholder="2024-01-20T20:00:00+08:00" />
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4 xl:col-span-2">
+              <section class="orbit-field-panel quiet-card p-4 xl:col-span-2" {...sharedSettingsGroupProps(["navText"])}>
                 <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                   <div>
                     <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Navigation</p>
                     <p class="mt-2 text-sm leading-6 text-[var(--muted)]">每行一个导航：显示|文字|链接。例如：true|文章|/articles/</p>
                   </div>
                 </div>
-                <textarea class="orbit-input mt-4 min-h-56 font-mono text-sm" data-settings-field="navText"></textarea>
+                <label class="block" {...sharedSettingsControlProps("navText")}>
+                  <span class="sr-only" data-setting-label="navText" data-setting-default-label="栏目导航">{sharedSettingsLabel("navText", "栏目导航")}</span>
+                  <textarea class="orbit-input mt-4 min-h-56 font-mono text-sm" data-settings-field="navText"></textarea>
+                </label>
               </section>
             </div>
           </section>
@@ -2891,127 +2928,127 @@ const initialData = {
             </div>
 
             <div class="mt-4 grid gap-4 xl:grid-cols-2">
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["pages.articles.kicker", "pages.articles.title", "pages.articles.description"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Articles</p>
                 <div class="mt-4 grid gap-4">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">文章小字</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.articles.kicker")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.articles.kicker" data-setting-default-label="文章小字">{sharedSettingsLabel("pages.articles.kicker", "文章小字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.articles.kicker" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">文章标题</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.articles.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.articles.title" data-setting-default-label="文章标题">{sharedSettingsLabel("pages.articles.title", "文章标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.articles.title" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">文章说明</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.articles.description")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.articles.description" data-setting-default-label="文章说明">{sharedSettingsLabel("pages.articles.description", "文章说明")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="pages.articles.description"></textarea>
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["pages.gallery.kicker", "pages.gallery.title", "pages.gallery.description"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Gallery</p>
                 <div class="mt-4 grid gap-4">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">图集小字</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.gallery.kicker")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.gallery.kicker" data-setting-default-label="图集小字">{sharedSettingsLabel("pages.gallery.kicker", "图集小字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.gallery.kicker" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">图集标题</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.gallery.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.gallery.title" data-setting-default-label="图集标题">{sharedSettingsLabel("pages.gallery.title", "图集标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.gallery.title" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">图集说明</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.gallery.description")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.gallery.description" data-setting-default-label="图集说明">{sharedSettingsLabel("pages.gallery.description", "图集说明")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="pages.gallery.description"></textarea>
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["pages.videos.kicker", "pages.videos.title", "pages.videos.description"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Videos</p>
                 <div class="mt-4 grid gap-4">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">视频小字</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.videos.kicker")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.videos.kicker" data-setting-default-label="视频小字">{sharedSettingsLabel("pages.videos.kicker", "视频小字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.videos.kicker" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">视频标题</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.videos.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.videos.title" data-setting-default-label="视频标题">{sharedSettingsLabel("pages.videos.title", "视频标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.videos.title" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">视频说明</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.videos.description")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.videos.description" data-setting-default-label="视频说明">{sharedSettingsLabel("pages.videos.description", "视频说明")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="pages.videos.description"></textarea>
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4">
+              <section class="orbit-field-panel quiet-card p-4" {...sharedSettingsGroupProps(["pages.recommendations.kicker", "pages.recommendations.title", "pages.recommendations.description"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Recommendations</p>
                 <div class="mt-4 grid gap-4">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">推荐小字</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.recommendations.kicker")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.recommendations.kicker" data-setting-default-label="推荐小字">{sharedSettingsLabel("pages.recommendations.kicker", "推荐小字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.recommendations.kicker" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">推荐标题</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.recommendations.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.recommendations.title" data-setting-default-label="推荐标题">{sharedSettingsLabel("pages.recommendations.title", "推荐标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.recommendations.title" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">推荐说明</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.recommendations.description")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.recommendations.description" data-setting-default-label="推荐说明">{sharedSettingsLabel("pages.recommendations.description", "推荐说明")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="pages.recommendations.description"></textarea>
                   </label>
                 </div>
               </section>
 
-              <section class="orbit-field-panel quiet-card p-4 xl:col-span-2">
+              <section class="orbit-field-panel quiet-card p-4 xl:col-span-2" {...sharedSettingsGroupProps(["pages.about.kicker", "pages.about.title", "pages.about.description", "pages.about.image", "pages.about.imageAlt", "pages.about.role", "pages.about.company", "pages.about.email", "pages.about.location", "aboutSummaryText", "aboutFocusText", "aboutLinksText"])}>
                 <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">About</p>
                 <div class="mt-4 grid gap-4 md:grid-cols-2">
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">关于小字</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.kicker")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.kicker" data-setting-default-label="关于小字">{sharedSettingsLabel("pages.about.kicker", "关于小字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.about.kicker" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">关于标题</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.title")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.title" data-setting-default-label="关于标题">{sharedSettingsLabel("pages.about.title", "关于标题")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.about.title" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">关于说明</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("pages.about.description")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.description" data-setting-default-label="关于说明">{sharedSettingsLabel("pages.about.description", "关于说明")}</span>
                     <textarea class="orbit-input mt-2 min-h-24" data-settings-field="pages.about.description"></textarea>
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">头像 / 简历图片</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.image")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.image" data-setting-default-label="头像 / 简历图片">{sharedSettingsLabel("pages.about.image", "头像 / 简历图片")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="pages.about.image" placeholder="/personal-photo/profile.png" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">图片替代文字</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.imageAlt")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.imageAlt" data-setting-default-label="图片替代文字">{sharedSettingsLabel("pages.about.imageAlt", "图片替代文字")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.about.imageAlt" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">角色 / 职位</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.role")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.role" data-setting-default-label="角色 / 职位">{sharedSettingsLabel("pages.about.role", "角色 / 职位")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.about.role" placeholder="前端工程师 / 内容系统维护者" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">公司</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.company")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.company" data-setting-default-label="公司">{sharedSettingsLabel("pages.about.company", "公司")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.about.company" placeholder="公司 / 团队 / 自由职业" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">邮箱</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.email")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.email" data-setting-default-label="邮箱">{sharedSettingsLabel("pages.about.email", "邮箱")}</span>
                     <input class="orbit-input mt-2 font-mono text-sm" data-settings-field="pages.about.email" placeholder="hello@example.com" />
                   </label>
-                  <label class="block">
-                    <span class="font-mono text-xs text-[var(--muted)]">所在地</span>
+                  <label class="block" {...sharedSettingsControlProps("pages.about.location")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="pages.about.location" data-setting-default-label="所在地">{sharedSettingsLabel("pages.about.location", "所在地")}</span>
                     <input class="orbit-input mt-2" data-settings-field="pages.about.location" placeholder="Shanghai / Remote" />
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">个人简介（每行一段）</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("aboutSummaryText")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="aboutSummaryText" data-setting-default-label="个人简介（每行一段）">{sharedSettingsLabel("aboutSummaryText", "个人简介（每行一段）")}</span>
                     <textarea class="orbit-input mt-2 min-h-32" data-settings-field="aboutSummaryText"></textarea>
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">关注方向（每行一条）</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("aboutFocusText")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="aboutFocusText" data-setting-default-label="关注方向（每行一条）">{sharedSettingsLabel("aboutFocusText", "关注方向（每行一条）")}</span>
                     <textarea class="orbit-input mt-2 min-h-32" data-settings-field="aboutFocusText"></textarea>
                   </label>
-                  <label class="block md:col-span-2">
-                    <span class="font-mono text-xs text-[var(--muted)]">公开链接（每行：名称|链接）</span>
+                  <label class="block md:col-span-2" {...sharedSettingsControlProps("aboutLinksText")}>
+                    <span class="font-mono text-xs text-[var(--muted)]" data-setting-label="aboutLinksText" data-setting-default-label="公开链接（每行：名称|链接）">{sharedSettingsLabel("aboutLinksText", "公开链接（每行：名称|链接）")}</span>
                     <textarea class="orbit-input mt-2 min-h-28 font-mono text-sm" data-settings-field="aboutLinksText" placeholder="GitHub|https://github.com/FatDunDun"></textarea>
                   </label>
                 </div>
@@ -3034,6 +3071,10 @@ const initialData = {
         mergeScopedSiteSettings,
         normalizeAppearanceInputValue,
       } from "@/ui-packs/settings-contract.mjs";
+      import {
+        isSharedSettingsFieldSupported,
+        sharedSettingsStoragePath,
+      } from "@/ui-packs/admin-capabilities.mjs";
 
       const INITIAL_DATA = JSON.parse(document.getElementById("initial-data").textContent);
       const OWNER = "FatDunDun";
@@ -3196,6 +3237,7 @@ const initialData = {
       const uiPresetIds = new Set(availableUiPresets.map((preset) => preset.id));
       const uiPresetSelect = $("[data-ui-preset-select]");
       const uiAppearanceSelect = $("[data-ui-appearance-select]");
+      const editingUiSelect = $("[data-editing-ui-select]");
 
       const labels = {
         posts: { kicker: "内容", title: "文章", empty: "暂无文章。", search: "搜索文章标题或内容" },
@@ -4887,6 +4929,28 @@ const initialData = {
       const uiAppearanceFieldDefinitions = (presetId) =>
         [UI_PRESET_DISPLAY_NAME_FIELD, ...uiPackageAppearanceFieldDefinitions(presetId)];
 
+      const supportedSettingsFields = () => {
+        const preset = uiPresetCatalogEntry(state.uiAppearancePreset);
+        return settingsFields.filter((field) => isSharedSettingsFieldSupported(preset, field.dataset.settingsField));
+      };
+
+      const renderSharedSettingsVisibility = () => {
+        const preset = uiPresetCatalogEntry(state.uiAppearancePreset);
+        settingsFields.forEach((field) => {
+          const supported = isSharedSettingsFieldSupported(preset, field.dataset.settingsField);
+          const control = field.closest("[data-shared-setting]");
+          if (control) control.hidden = !supported;
+          field.disabled = !supported;
+          const label = control?.querySelector("[data-setting-label]");
+          if (label) label.textContent = preset?.sharedSettingsLabels?.[field.dataset.settingsField] || label.dataset.settingDefaultLabel;
+        });
+        $$("[data-shared-settings-group]").forEach((group) => {
+          group.hidden = !Array.from(group.querySelectorAll("[data-settings-field]"))
+            .some((field) => isSharedSettingsFieldSupported(preset, field.dataset.settingsField));
+        });
+        if (editingUiSelect) editingUiSelect.value = state.uiAppearancePreset;
+      };
+
       const validateUiAppearanceSettings = (settings, presetId) => {
         const presetSettings = uiPresetSettings(settings, presetId);
         uiAppearanceFieldDefinitions(presetId).forEach((field) => {
@@ -4908,6 +4972,7 @@ const initialData = {
 
       const renderUiAppearanceEditor = () => {
         const presetId = state.uiAppearancePreset;
+        renderSharedSettingsVisibility();
         $$("[data-ui-appearance-panel]").forEach((panel) => {
           panel.hidden = panel.dataset.uiAppearancePanel !== presetId;
         });
@@ -5038,9 +5103,9 @@ const initialData = {
       const selectUiAppearancePreset = (presetId) => {
         if (!uiPresetIds.has(presetId)) throw new Error("这个 UI 包不存在或已被移除");
         if (presetId === state.uiAppearancePreset) return;
-        if (state.uiAppearanceDirty) {
-          if (uiAppearanceSelect) uiAppearanceSelect.value = state.uiAppearancePreset;
-          throw new Error("当前 UI 参数有未保存输入。请先保存，再切换编辑目标。");
+        if (state.uiAppearanceDirty || state.sharedSettingsDirty) {
+          renderUiAppearanceEditor();
+          throw new Error("当前主题有未保存的资料或参数。请先保存，再切换编辑主题。");
         }
         state.uiAppearancePreset = presetId;
         renderUiAppearanceEditor();
@@ -5148,7 +5213,7 @@ const initialData = {
 
       const sharedSettingsInputsAreDirty = () => {
         const settings = state.settings || INITIAL_DATA.settings;
-        return settingsFields.some((field) => sharedSettingsInputIsDirty(field, settings));
+        return supportedSettingsFields().some((field) => sharedSettingsInputIsDirty(field, settings));
       };
 
       const fillSharedSettings = () => {
@@ -5158,6 +5223,7 @@ const initialData = {
           field.value = sharedSettingsFieldValue(settings, key);
         });
         state.sharedSettingsDirty = false;
+        renderSharedSettingsVisibility();
         renderUiPresetSelection();
       };
 
@@ -5168,7 +5234,7 @@ const initialData = {
 
       const collectSettings = () => {
         const settings = clone(state.settings || INITIAL_DATA.settings);
-        settingsFields.forEach((field) => {
+        supportedSettingsFields().forEach((field) => {
           const key = field.dataset.settingsField;
           if (key === "navText") {
             settings.nav = parseNavText(field.value);
@@ -5193,24 +5259,8 @@ const initialData = {
           setByPath(settings, key, field.value.trim());
         });
 
-        settings.home.codeLines = Array.isArray(settings.home.codeLines) && settings.home.codeLines.length
-          ? settings.home.codeLines
-          : [
-              { label: "type", value: "Memory = \"文字\" | \"影像\" | \"代码\" | \"偏爱\"" },
-              { label: "loop", value: "observe → write → ship → remember" },
-              { label: "made_with", value: "Astro · TypeScript · Tailwind" },
-            ];
-
         return settings;
       };
-
-      const sharedSettingsStoragePath = (fieldKey) => ({
-        navText: "nav",
-        codeLinesText: "home.codeLines",
-        aboutSummaryText: "pages.about.summary",
-        aboutFocusText: "pages.about.focus",
-        aboutLinksText: "pages.about.links",
-      })[fieldKey] || fieldKey;
 
       const mergeQueuedSettingsWithRemote = ({ remoteSettings, localSettings, baseSettings, settingsScopes }) => {
         const sharedPaths = settingsFields.map((field) => {
@@ -5243,7 +5293,7 @@ const initialData = {
         if (!uiPresetIds.has(settings.ui?.activePreset)) throw new Error("请选择有效的 UI 包");
         if (!settings.site?.title) throw new Error("请填写 SEO 标题");
         if (!settings.site?.author) throw new Error("请填写作者");
-        if (!settings.home?.headline) throw new Error("请填写首页大标题");
+        if (isSharedSettingsFieldSupported(uiPresetCatalogEntry(state.uiAppearancePreset), "home.headline") && !settings.home?.headline) throw new Error("请填写首页大标题");
         if (!settings.nav?.length) throw new Error("至少保留一条导航");
         ["articles", "gallery", "videos", "recommendations", "about"].forEach((key) => {
           if (!settings.pages?.[key]?.title) throw new Error(`请填写 ${key} 栏目标题`);
@@ -6575,7 +6625,7 @@ const initialData = {
         uiAppearanceDirty: state.uiAppearanceDirty,
         uiAppearancePreset: state.uiAppearancePreset,
         sharedValues: state.sharedSettingsDirty
-          ? settingsFields
+          ? supportedSettingsFields()
               .filter((field) => sharedSettingsInputIsDirty(field))
               .map((field) => [field.dataset.settingsField, field.value])
           : [],
@@ -6943,6 +6993,7 @@ const initialData = {
       });
       uiPresetSelect?.addEventListener("change", renderUiPresetSelection);
       uiAppearanceSelect?.addEventListener("change", () => run(() => selectUiAppearancePreset(uiAppearanceSelect.value)));
+      editingUiSelect?.addEventListener("change", () => run(() => selectUiAppearancePreset(editingUiSelect.value)));
       $$("[data-save-settings]").forEach((button) => button.addEventListener("click", () => run(saveSettings)));
       $$("[data-save-ui-appearance]").forEach((button) => button.addEventListener("click", () => run(saveUiAppearanceSettings)));
       settingsFields.forEach((field) => {

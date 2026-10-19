@@ -6,6 +6,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { uiPresetCatalog } from "./src/ui-packs/catalog.mjs";
+import { validateSharedSettingsFields } from "./src/ui-packs/admin-capabilities.mjs";
 import {
   SITE_SETTINGS_SCHEMA_VERSION,
   UI_PRESET_DISPLAY_NAME_FIELD,
@@ -76,6 +77,23 @@ const requiredUiPackFiles = [
 ];
 
 for (const preset of uiPresetCatalog) {
+  const sharedSettingsFieldsError = validateSharedSettingsFields(preset.sharedSettingsFields);
+  if (sharedSettingsFieldsError) {
+    throw new Error(
+      `UI preset "${preset.id}" sharedSettingsFields is invalid: ${sharedSettingsFieldsError}.`,
+    );
+  }
+  if (preset.sharedSettingsLabels != null) {
+    if (typeof preset.sharedSettingsLabels !== "object" || Array.isArray(preset.sharedSettingsLabels)) {
+      throw new Error(`UI preset "${preset.id}" sharedSettingsLabels must be an object.`);
+    }
+    for (const [key, label] of Object.entries(preset.sharedSettingsLabels)) {
+      if (!preset.sharedSettingsFields.includes(key) || typeof label !== "string" || !label.trim()) {
+        throw new Error(`UI preset "${preset.id}" has an invalid shared settings label for "${key}".`);
+      }
+    }
+  }
+
   const presetDirectory = path.resolve(projectRoot, preset.directory);
   const missingFiles = [];
 

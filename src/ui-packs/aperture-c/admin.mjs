@@ -1,3 +1,39 @@
+export const sharedSettingsFields = Object.freeze([
+  "site.author",
+  "site.title",
+  "site.description",
+  "site.footerNote",
+  "navText",
+  "pages.articles.kicker",
+  "pages.articles.title",
+  "pages.articles.description",
+  "pages.gallery.kicker",
+  "pages.gallery.title",
+  "pages.gallery.description",
+  "pages.videos.kicker",
+  "pages.videos.title",
+  "pages.videos.description",
+  "pages.recommendations.kicker",
+  "pages.recommendations.title",
+  "pages.recommendations.description",
+  "pages.about.kicker",
+  "pages.about.title",
+  "pages.about.description",
+  "pages.about.image",
+  "pages.about.imageAlt",
+  "pages.about.role",
+  "pages.about.company",
+  "pages.about.email",
+  "pages.about.location",
+  "aboutSummaryText",
+  "aboutFocusText",
+  "aboutLinksText",
+]);
+
+export const sharedSettingsLabels = Object.freeze({
+  "site.description": "首页 SEO 描述",
+});
+
 export const appearanceFields = Object.freeze([
   Object.freeze({ path: "appearance.brandSubtitle", label: "站点副标题", type: "text", maxLength: 24 }),
   Object.freeze({ path: "appearance.chapters.light.title", label: "影像章节标题", type: "text", maxLength: 12 }),

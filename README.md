@@ -30,6 +30,8 @@ npm run dev:aperture
 
 默认地址为 `http://localhost:4323`。首页支持点击章节、方向键、拖动和轻滑切换；各栏目继续读取共享内容。C 的样式、组件和生成素材位于 `src/ui-packs/aperture-c/`，首页短句可在管理页的 UI C 外观参数中编辑。此命令仅选择本地预览，持久默认 UI 由 `siteSettings.ui.activePreset` 控制。
 
+管理页通过“编辑主题”筛选当前包实际支持的资料与参数；没有展示用途的字段会隐藏，原数据会保留。每包在 `admin.mjs` 中声明 `sharedSettingsFields`，构建会校验声明。具体字段差异与维护方式见[主题管理字段说明](docs/admin-theme-capabilities.md)。
+
 ## 构建
 
 ```bash

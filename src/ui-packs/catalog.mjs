@@ -1,6 +1,18 @@
-import { appearanceFields as classicAppearanceFields } from "./classic-a/admin.mjs";
-import { appearanceFields as editorialAppearanceFields } from "./warm-editorial-b/admin.mjs";
-import { appearanceFields as apertureAppearanceFields } from "./aperture-c/admin.mjs";
+import {
+  appearanceFields as classicAppearanceFields,
+  sharedSettingsFields as classicSharedSettingsFields,
+  sharedSettingsLabels as classicSharedSettingsLabels,
+} from "./classic-a/admin.mjs";
+import {
+  appearanceFields as editorialAppearanceFields,
+  sharedSettingsFields as editorialSharedSettingsFields,
+  sharedSettingsLabels as editorialSharedSettingsLabels,
+} from "./warm-editorial-b/admin.mjs";
+import {
+  appearanceFields as apertureAppearanceFields,
+  sharedSettingsFields as apertureSharedSettingsFields,
+  sharedSettingsLabels as apertureSharedSettingsLabels,
+} from "./aperture-c/admin.mjs";
 
 export const uiPresetCatalog = Object.freeze([
   Object.freeze({
@@ -12,6 +24,8 @@ export const uiPresetCatalog = Object.freeze([
     contractVersion: 1,
     settingsVersion: 1,
     appearanceFields: classicAppearanceFields,
+    sharedSettingsFields: classicSharedSettingsFields,
+    sharedSettingsLabels: classicSharedSettingsLabels,
   }),
   Object.freeze({
     id: "editorial",
@@ -22,6 +36,8 @@ export const uiPresetCatalog = Object.freeze([
     contractVersion: 1,
     settingsVersion: 1,
     appearanceFields: editorialAppearanceFields,
+    sharedSettingsFields: editorialSharedSettingsFields,
+    sharedSettingsLabels: editorialSharedSettingsLabels,
   }),
   Object.freeze({
     id: "aperture",
@@ -32,5 +48,7 @@ export const uiPresetCatalog = Object.freeze([
     contractVersion: 1,
     settingsVersion: 1,
     appearanceFields: apertureAppearanceFields,
+    sharedSettingsFields: apertureSharedSettingsFields,
+    sharedSettingsLabels: apertureSharedSettingsLabels,
   }),
 ]);

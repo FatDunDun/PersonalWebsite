@@ -1,0 +1,95 @@
+---
+interface Props {
+  pageId: string;
+}
+
+const { pageId } = Astro.props;
+const serverURL = import.meta.env.PUBLIC_WALINE_SERVER_URL?.trim();
+const enabled = Boolean(serverURL);
+---
+
+<section class="d-comments" aria-labelledby="d-comments-title">
+  <div class="d-comments__heading">
+    <span class="d-comments__eyebrow">Letters from the road</span>
+    <h2 id="d-comments-title">留一封信</h2>
+  </div>
+  {enabled ? (
+    <div data-d-waline data-server-url={serverURL} data-path={`/articles/${pageId}/`} class="d-comments__thread" aria-live="polite">
+      <p class="d-comments__note">也许这里会有新的回声。</p>
+      <button type="button" class="d-comments__load" data-d-waline-load>展开留言<i class="ph ph-arrow-down-right" aria-hidden="true"></i></button>
+    </div>
+  ) : (
+    <p class="d-comments__note">留言暂未开放。谢谢你读到这里。</p>
+  )}
+</section>
+
+{
+  enabled && (
+    <script is:inline type="module">
+      const container = document.querySelector("[data-d-waline]");
+      let loadState = "idle";
+
+      const loadComments = async () => {
+        if (!container || loadState === "loading" || loadState === "ready") return;
+        loadState = "loading";
+        container.replaceChildren();
+        const loadingMessage = document.createElement("p");
+        loadingMessage.className = "d-comments__note";
+        loadingMessage.textContent = "正在打开留言…";
+        container.append(loadingMessage);
+
+        try {
+          if (!document.querySelector("link[data-d-waline-style]")) {
+            const stylesheet = document.createElement("link");
+            stylesheet.rel = "stylesheet";
+            stylesheet.href = "https://unpkg.com/@waline/client@v3/dist/waline.css";
+            stylesheet.dataset.dWalineStyle = "true";
+            document.head.append(stylesheet);
+          }
+          const { init } = await import("https://unpkg.com/@waline/client@v3/dist/waline.js");
+          container.replaceChildren();
+          init({
+            el: container,
+            serverURL: container.dataset.serverUrl,
+            path: container.dataset.path,
+            lang: "zh-CN",
+            dark: false,
+            login: "disable",
+            meta: ["nick", "mail", "link"],
+            requiredMeta: ["nick"],
+            commentSorting: "latest",
+            pageSize: 10,
+            reaction: true,
+            imageUploader: false,
+            search: false,
+          });
+          loadState = "ready";
+        } catch {
+          loadState = "error";
+          container.replaceChildren();
+          const message = document.createElement("p");
+          message.className = "d-comments__note";
+          message.textContent = "暂时没有连接上留言服务。";
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "d-comments__load";
+          retry.textContent = "重新加载";
+          retry.addEventListener("click", loadComments);
+          container.append(message, retry);
+        }
+      };
+
+      container?.querySelector("[data-d-waline-load]")?.addEventListener("click", loadComments);
+      if (container && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          loadComments();
+        }, { rootMargin: "240px 0px" });
+        observer.observe(container);
+      } else {
+        loadComments();
+      }
+    </script>
+  )
+}

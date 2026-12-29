@@ -1,0 +1,243 @@
+---
+import { getCollection } from "astro:content";
+import { galleryItems } from "@/data/gallery";
+import { projects } from "@/data/projects";
+import { recommendations } from "@/data/recommendations";
+import { videoItems } from "@/data/videos";
+import { imageUrl, navItems, siteConfig, uiPresetConfig, withBase } from "@/utils/site";
+import { formatDate } from "@/utils/format";
+import { manifest } from "../manifest";
+
+
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+const isPersonalPhotoImage = (image = "") => {
+  try { return new URL(image, "https://assets.invalid").pathname.startsWith("/personal-photo/"); }
+  catch { return false; }
+};
+const photos = galleryItems.filter((item) => isPersonalPhotoImage(item.image));
+const settings = uiPresetConfig(manifest.id) as { appearance?: { worldTitle?: string; harborName?: string; highlandName?: string; welcome?: string } };
+const copy = {
+  worldTitle: settings.appearance?.worldTitle || "晚风停靠站",
+  harborName: settings.appearance?.harborName || "灯火小站",
+  highlandName: settings.appearance?.highlandName || "潮间步道",
+  welcome: settings.appearance?.welcome || "下一班故事，随风抵达。",
+};
+const sectionNames: Record<string, string> = { "/articles/": "journal", "/gallery/": "gallery", "/videos/": "videos", "/projects/": "projects", "/recommendations/": "recommendations", "/about/": "about" };
+const sectionIcons: Record<string, string> = {
+  "/": "train-simple", "/articles/": "notebook", "/gallery/": "images", "/videos/": "film-strip",
+  "/projects/": "cube", "/recommendations/": "bookmark-simple", "/about/": "user-circle",
+};
+const useBrushTitle = copy.worldTitle === "晚风停靠站";
+const worldData = { ...copy, availablePanels: navItems.map((item) => sectionNames[item.href]).filter(Boolean) };
+---
+
+<section class="wb-world" data-mode="arrival" data-world aria-label={copy.worldTitle} tabindex="0" aria-describedby="wb-controls">
+  <canvas class="wb-world-canvas" data-world-canvas aria-label="三维海边车站，使用方向键操控小飞猪，拖动环顾" tabindex="0"></canvas>
+  <div class="wb-loading" data-world-loading role="status">
+    <i class="ph ph-train-simple" aria-hidden="true"></i>
+    <span class:list={[useBrushTitle && "wb-brush"]}>{copy.worldTitle}</span>
+    <small>正在点亮海边的小站</small>
+    {worldData.availablePanels.includes("journal") && <a href={withBase("/articles/")}>阅读手记 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>}
+  </div>
+  <div class="wb-world-fallback" data-world-fallback hidden><h2>{copy.worldTitle}</h2><p>当前浏览器无法载入三维场景，可以直接进入栏目。</p>{navItems.map((item) => <a href={withBase(item.href)}>{item.label}</a>)}</div>
+  <div class="wb-screen-hud" data-screen-hud>
+    <header class="wb-hud wb-header">
+      <a class="wb-brand" href={withBase("/")} aria-label={`${siteConfig.author || siteConfig.name}，首页`}>
+        <i class="ph ph-train-simple" aria-hidden="true"></i><strong>{siteConfig.author || siteConfig.name}</strong>
+      </a>
+      <nav class="wb-header__actions" aria-label="世界导航">
+        <button type="button" class="wb-climate-trigger" data-open-climate aria-label="时间与天气" aria-haspopup="dialog" aria-controls="wb-climate-dialog">
+          <i class="ph ph-sun-horizon" data-climate-icon aria-hidden="true"></i>
+          <time class="wb-climate-clock" data-climate-time aria-hidden="true">--:--</time>
+          <span class="wb-climate-condition" data-climate-condition aria-hidden="true"></span>
+        </button>
+        <button type="button" class="wb-text-button" data-open-panel="directory" aria-haspopup="dialog"><i class="ph ph-books" aria-hidden="true"></i><span>内容目录</span></button>
+        <button type="button" class="wb-text-button" data-open-map aria-haspopup="dialog"><i class="ph ph-map-trifold" aria-hidden="true"></i><span>世界地图</span></button>
+        <button type="button" class="wb-icon-button" data-world-audio aria-label="开启环境声" aria-pressed="false"><i class="ph ph-speaker-slash" aria-hidden="true"></i></button>
+      </nav>
+      <div class="wb-region" data-world-region aria-live="polite"><i class="ph ph-map-pin" aria-hidden="true"></i><span data-region-label>{copy.harborName}</span><small data-region-caption>海风刚好，随处走走。</small></div>
+    </header>
+
+    <footer class="wb-hud wb-controls" id="wb-controls">
+      <div class="wb-keyboard-controls"><span class="wb-key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>漫游</span><span class="wb-control-divider">·</span><kbd>空格</kbd><span>长按飞行</span><kbd class="wb-boost-key">F</kbd><span>长按加速</span><span class="wb-control-divider">·</span><kbd>E</kbd><span>交互</span><span class="wb-control-divider">·</span><span>拖动环顾 · 滚轮远近</span></div>
+      <button type="button" class="wb-help-button" data-open-panel="help" aria-label="查看漫游指南"><i class="ph ph-question" aria-hidden="true"></i></button>
+    </footer>
+
+    <div class="wb-compass wb-hud">
+      <button type="button" data-open-map aria-label="打开世界地图">
+        <span class="wb-compass__north">N</span>
+        <svg data-compass-arrow aria-hidden="true" viewBox="0 0 28 28" width="26" height="26">
+          <path d="M14 2 24 25 14 20 4 25Z" fill="currentColor" />
+          <path d="M14 5 21.5 22 14 18Z" fill="#bc5634" />
+        </svg>
+        <span class="wb-compass__caption">地图</span>
+      </button>
+      <button type="button" class="wb-camera-reset" data-reset-camera aria-label="镜头回到人物身后"><i class="ph ph-crosshair" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="wb-touch-controls" aria-label="触屏移动控制">
+      <button type="button" data-move="up" aria-label="向前走"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
+      <button type="button" data-move="left" aria-label="向左走"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+      <button type="button" data-move="down" aria-label="向后走"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+      <button type="button" data-move="right" aria-label="向右走"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+    </div>
+    <div class="wb-touch-actions">
+      <button type="button" data-world-sprint aria-pressed="false" aria-label="切换奔跑"><i class="ph ph-person-simple-run" aria-hidden="true"></i></button>
+      <button type="button" data-world-jump aria-label="轻点跳跃，长按飞行"><i class="ph ph-wind" aria-hidden="true"></i></button>
+      <button type="button" data-world-boost aria-keyshortcuts="F" aria-label="长按加速飞行"><i class="ph ph-lightning" aria-hidden="true"></i><span>加速</span></button>
+    </div>
+  </div>
+
+  <div class="wb-arrival" data-arrival>
+    <p class="wb-route"><span>{copy.harborName}</span><i aria-hidden="true"></i><span>{copy.highlandName}</span></p>
+    <h1 class:list={[useBrushTitle && "wb-brush", copy.worldTitle.length > 7 && "wb-long-title"]}>{copy.worldTitle}{useBrushTitle && (
+      <svg class="wb-sun-seal" viewBox="0 0 32 38" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="36" rx="5" fill="#bb4d35" />
+        <circle cx="16" cy="12" r="5.6" fill="currentColor"/>
+        <path d="M6 21q5-3 10 0t10 0M6 26q5-3 10 0t10 0M9 31q3-2 7 0t7 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    )}</h1>
+    <p class="wb-arrival-copy">{copy.welcome}</p>
+    <div class="wb-departures">
+      <button class="wb-depart" type="button" data-depart><i class="ph ph-train-simple" aria-hidden="true"></i>走进晚风<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="wb-resume" type="button" data-resume hidden>回到上次停留处 <i class="ph ph-arrow-bend-up-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <button class="wb-scene-credit" type="button" data-open-panel="credits">场景鸣谢 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></button>
+
+  <button class="wb-interact" data-world-interact type="button" hidden><kbd>E</kbd><i class="ph ph-hand-tap" aria-hidden="true"></i><span data-interact-label>翻开旅途手记</span></button>
+  <p class="wb-toast" data-world-toast role="status" aria-live="polite" hidden></p>
+
+  <dialog class="wb-dialog wb-climate-dialog" id="wb-climate-dialog" data-world-climate aria-labelledby="wb-climate-title">
+    <button type="button" class="wb-dialog__close" data-close-dialog aria-label="收起时间与天气"><i class="ph ph-x" aria-hidden="true"></i></button>
+    <h2 id="wb-climate-title">时间与天气</h2>
+    <div class="wb-climate-reading">
+      <i class="ph ph-sun-horizon" data-climate-icon aria-hidden="true"></i>
+      <time class="wb-climate-clock" data-climate-time>--:--</time>
+      <span data-climate-condition></span>
+    </div>
+    <button type="button" class="wb-climate-auto" data-climate-preset="auto" aria-pressed="true">
+      <i class="ph ph-clock-clockwise" aria-hidden="true"></i>
+      <span>本地时间<small>随设备时间同步昼夜</small></span>
+      <i class="ph ph-check" aria-hidden="true"></i>
+    </button>
+    <fieldset class="wb-climate-choices">
+      <legend>预览时段</legend>
+      <button type="button" data-climate-preset="dawn" aria-pressed="false"><i class="ph ph-sun-horizon" aria-hidden="true"></i>日出</button>
+      <button type="button" data-climate-preset="day" aria-pressed="false"><i class="ph ph-sun" aria-hidden="true"></i>白天</button>
+      <button type="button" data-climate-preset="dusk" aria-pressed="false"><i class="ph ph-sun-dim" aria-hidden="true"></i>日落</button>
+      <button type="button" data-climate-preset="night" aria-pressed="false"><i class="ph ph-moon-stars" aria-hidden="true"></i>夜晚</button>
+    </fieldset>
+    <fieldset class="wb-climate-choices">
+      <legend>预览天气</legend>
+      <button type="button" data-climate-preset="rain" aria-pressed="false"><i class="ph ph-cloud-rain" aria-hidden="true"></i>雨</button>
+      <button type="button" data-climate-preset="snow" aria-pressed="false"><i class="ph ph-cloud-snow" aria-hidden="true"></i>雪</button>
+      <button type="button" data-climate-preset="wind" aria-pressed="false"><i class="ph ph-wind" aria-hidden="true"></i>风</button>
+      <button type="button" data-climate-preset="frost" aria-pressed="false"><i class="ph ph-snowflake" aria-hidden="true"></i>霜</button>
+    </fieldset>
+    <button type="button" class="wb-climate-view" data-climate-view><i class="ph ph-binoculars" aria-hidden="true"></i>前往观景点<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+  </dialog>
+
+  <dialog class="wb-dialog wb-map-dialog" data-world-map aria-labelledby="wb-map-title">
+    <div class="wb-dialog__heading"><div><p class="wb-eyebrow">{copy.worldTitle}</p><h2 id="wb-map-title">世界地图</h2></div><button type="button" class="wb-dialog__close" data-close-dialog aria-label="收起地图"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+    <p class="wb-map-intro">选择地名可直接抵达，点击地图标记可步行前往。</p>
+    <div class="wb-map-sheet">
+      <canvas data-world-atlas width="720" height="420" aria-label="当前位置附近的地形与地标，可以点击标记前往的位置"></canvas>
+      <div class="wb-atlas-tools"><button type="button" data-map-zoom="in" aria-label="放大地图"><i class="ph ph-plus" aria-hidden="true"></i></button><button type="button" data-map-zoom="out" aria-label="缩小地图"><i class="ph ph-minus" aria-hidden="true"></i></button><button type="button" data-map-center aria-label="地图回到当前位置"><i class="ph ph-crosshair" aria-hidden="true"></i></button></div>
+    </div>
+    <div class="wb-map-destinations"><button type="button" class="wb-map-place" data-travel="harbor"><i class="ph ph-train-simple" aria-hidden="true"></i><span>{copy.harborName}</span><small>来信、照片与站前的故事</small></button><button type="button" class="wb-map-place" data-travel="highland"><i class="ph ph-waves" aria-hidden="true"></i><span>{copy.highlandName}</span><small>沿着海岸，拾起新的灵感</small></button></div>
+    <div class="wb-map-bottom"><span data-map-location>你在{copy.harborName}</span><button type="button" data-reset-journey><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> 回到出发的地方</button></div>
+  </dialog>
+
+  <dialog class="wb-dialog wb-content-dialog" data-world-content aria-label="旅途中的内容">
+    <button type="button" class="wb-dialog__close" data-close-dialog aria-label="收起手记，返回世界"><i class="ph ph-x" aria-hidden="true"></i></button>
+
+    <div data-world-panel="journal" hidden>
+      <h2>旅途手记</h2><p class="wb-dialog__intro">把经过的风景，和忽然想到的事，慢慢写下来。</p>
+      <div class="wb-letter-list">{posts.slice(0, 4).map((post) => <a href={withBase(`/articles/${post.id}/`)}><time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time><h3>{post.data.title}</h3><p>{post.data.description}</p><i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>)}</div>
+      {!posts.length && <p class="wb-empty">信纸已铺好，等待第一篇手记。</p>}
+      <a class="wb-room-link" href={withBase("/articles/")}>读完所有手记 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div data-world-panel="gallery" hidden>
+      <h2>窗边的照片</h2><p class="wb-dialog__intro">有些片刻，值得停下来再看一眼。</p>
+      <div class="wb-photo-list">{photos.slice(0, 4).map((photo) => <a href={withBase("/gallery/")}><img src={imageUrl(photo.image, { width: 640 })} alt={photo.title} loading="lazy" decoding="async" /><span>{photo.title}</span></a>)}</div>
+      {!photos.length && <p class="wb-empty">窗边留着位置，等下一张照片。</p>}
+      <a class="wb-room-link" href={withBase("/gallery/")}>走进完整图集 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div data-world-panel="videos" hidden>
+      <h2>流动的片刻</h2><p class="wb-dialog__intro">跟着海风，重看那些还在发生的日常。</p>
+      {videoItems.length ? <div class="wb-simple-list">{videoItems.slice(0, 3).map((video) => <a href={withBase("/videos/")}><h3>{video.title}</h3><p>{video.description}</p></a>)}</div> : <p class="wb-empty">下一段影像，正在路上。</p>}
+      <a class="wb-room-link" href={withBase("/videos/")}>看看影像收藏 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div data-world-panel="projects" hidden>
+      <h2>旅途中的造物</h2><p class="wb-dialog__intro">一些小想法，在这里慢慢有了形状。</p>
+      <div class="wb-simple-list">{projects.slice(0, 4).map((project) => <a href={withBase("/projects/")}><span class="wb-item-note">{project.year}</span><h3>{project.name}</h3><p>{project.description}</p></a>)}</div>
+      {!projects.length && <p class="wb-empty">工坊已经打开，等待新的想法。</p>}
+      <a class="wb-room-link" href={withBase("/projects/")}>翻看全部项目 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div data-world-panel="recommendations" hidden>
+      <h2>风中的偏爱</h2><p class="wb-dialog__intro">旅途里总有几本书、几首歌，想分享给你。</p>
+      <div class="wb-simple-list">{recommendations.slice(0, 4).map((item) => <a href={withBase("/recommendations/")}><span class="wb-item-note">{item.creator}</span><h3>{item.title}</h3><p>{item.description}</p></a>)}</div>
+      {!recommendations.length && <p class="wb-empty">把值得喜欢的东西，一点点收集起来。</p>}
+      <a class="wb-room-link" href={withBase("/recommendations/")}>看看这份偏爱 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div data-world-panel="directory" hidden>
+      <p class="wb-eyebrow">{copy.worldTitle}</p><h2>内容目录</h2>
+      <nav class="wb-directory" aria-label="全部内容">{navItems.map((item) => (
+        <a href={withBase(item.href)} aria-current={item.href === "/" ? "page" : undefined}>
+          <i class={`ph ph-${sectionIcons[item.href] || "compass"}`} aria-hidden="true"></i>
+          <span>{item.label}</span>
+          <i class="ph ph-arrow-right" aria-hidden="true"></i>
+        </a>
+      ))}</nav>
+    </div>
+
+    <div data-world-panel="help" hidden>
+      <h2>在风里，慢慢走</h2><p class="wb-dialog__intro">{copy.welcome}</p>
+      <dl class="wb-guide">
+        <div><dt>随处漫游</dt><dd>用 WASD 或方向键移动，Shift 奔跑，也可以点击地面前往。触屏用左下角的方向键移动。</dd></div>
+        <div><dt>起飞与加速</dt><dd>轻按空格跳跃，长按空格起飞。长按 F 可以直接加速起飞，也可以在空中加速爬升，配合方向键飞得更快。触屏长按右下角的风或闪电按钮。松开加速键时，如果普通飞行键仍按住，就会以普通速度继续飞行。松开两个飞行键后降落。</dd></div>
+        <div><dt>发现故事</dt><dd>走近沿途的内容地标，按 E 或点击提示，翻开手记、照片和作品。</dd></div>
+        <div><dt>环顾四周</dt><dd>走路或飞行转弯时，镜头会平滑跟到身后。拖动鼠标或手指可暂时接管视角，滚轮缩放，按 C 立即回到身后。</dd></div>
+        <div><dt>停下来阅读</dt><dd>从“内容目录”可以直接进入各个栏目。按 M 展开地图，按 Esc 收起手记或地图。</dd></div>
+      </dl>
+      <button class="wb-room-link" type="button" data-open-panel="credits">场景与创作者 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+    </div>
+
+    <div data-world-panel="credits" hidden>
+      <h2>让晚风有了形状</h2>
+      <p class="wb-dialog__intro">感谢这些创作者，赋予小站与旅伴丰富的细节。</p>
+      <div class="wb-credit-list">
+        <section>
+          <h3>Littlest Tokyo</h3>
+          <p>车站模型由 Glen Fox（glenatron）创作，以 CC BY 4.0 授权。本页面调整了模型尺寸、场景构图与光照。</p>
+          <div class="wb-credit-links"><a href="https://sketchfab.com/models/94b24a60dc1b48248de50bf087c0f042" target="_blank" rel="noopener noreferrer">查看原作 ↗</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 ↗</a></div>
+        </section>
+        <section>
+          <h3>飞天猪</h3>
+          <p>造型参考《哪吒之魔童降世》中太乙真人的坐骑。本站重新建模并制作拍耳飞行动画。</p>
+          <div class="wb-credit-links"><a href="https://www.zcool.com.cn/article/ZMTAyMTc0OA==.html" target="_blank" rel="noopener noreferrer">原片角色设计访谈 ↗</a></div>
+        </section>
+        {useBrushTitle && <section>
+          <h3>马善政毛笔楷书</h3>
+          <p>站名字体来自 Ma Shan Zheng，采用 SIL 开放字体许可证 1.1。</p>
+          <div class="wb-credit-links"><a href="https://fonts.google.com/specimen/Ma+Shan+Zheng" target="_blank" rel="noopener noreferrer">查看字体 ↗</a></div>
+        </section>}
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><nav class="wb-no-script" aria-label="网站内容"><p>随处翻翻，故事都在这里。</p>{navItems.map((item) => <a href={withBase(item.href)}>{item.label}</a>)}</nav></noscript>
+  <script type="application/json" id="wb-world-data" set:html={JSON.stringify(worldData).replace(/</g, "\\u003c")}></script>
+</section>
+
+<script>
+  import { startWorld } from "../world";
+  startWorld();
+</script>

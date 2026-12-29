@@ -48,11 +48,14 @@ const unusedByAll = ["home.codeFile", "home.marginNumber"];
 const expectedFields = {
   classic: allKeys.filter((key) => ![...unusedByAll, ...ctaKeys].includes(key)),
   editorial: allKeys.filter((key) => !unusedByAll.includes(key)),
+  windborne: allKeys.filter((key) =>
+    !["site.logoText", "site.name", "codeLinesText"].includes(key) &&
+    !key.startsWith("home.") && !key.startsWith("anniversary.")),
   aperture: allKeys.filter((key) =>
     !["site.logoText", "site.name", "codeLinesText"].includes(key) &&
     !key.startsWith("home.") && !key.startsWith("anniversary.")),
 };
-const expectedCounts = { classic: 42, editorial: 46, aperture: 29 };
+const expectedCounts = { classic: 42, editorial: 46, aperture: 29, windborne: 29 };
 for (const preset of uiPresetCatalog) {
   assert.equal(validateSharedSettingsFields(preset.sharedSettingsFields), "", `${preset.id} needs a valid explicit declaration`);
   assert.equal(preset.sharedSettingsFields.length, expectedCounts[preset.id]);
@@ -215,4 +218,12 @@ assert.equal(editorialCollected.home.primaryButton.label, "Read the edited journ
 assert.equal(editorialCollected.home.primaryButton.href, "/articles/");
 assert.deepEqual(Array.from(editorialCollected.home.codeLines), [], "An explicitly emptied supported code card must stay empty");
 
-console.log("admin capabilities checks passed (A 42, B 46, C 29; hidden-field preservation and dirty-switch guards)");
+const windborne = createHarness("windborne");
+windborne.subject.renderUiAppearanceEditor();
+assert.equal(windborne.subject.supportedSettingsFields().length, 29);
+assert.equal(windborne.groups[1].hidden, true, "D must hide the unused shared home controls");
+assert.equal(windborne.groups[2].hidden, true, "D must hide anniversary controls");
+const windborneHome = read("src/ui-packs/windborne-d/pages/Home.astro");
+assert.ok(!windborneHome.includes("homeConfig") && !windborneHome.includes("anniversaryConfig"));
+
+console.log("admin capabilities checks passed (A 42, B 46, C 29, D 29; hidden-field preservation and dirty-switch guards)");

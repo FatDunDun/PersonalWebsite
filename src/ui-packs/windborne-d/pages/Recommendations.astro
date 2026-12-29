@@ -1,0 +1,58 @@
+---
+import { recommendations } from "@/data/recommendations";
+import { imageUrl, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.recommendations;
+const categories = [
+  { id: "book", label: "书籍" },
+  { id: "film", label: "影视" },
+  { id: "music", label: "音乐" },
+  { id: "game", label: "游戏" },
+  { id: "other", label: "其他" },
+];
+const groups = categories.map((category) => ({ ...category, items: recommendations.filter((item) => item.category === category.id) })).filter((group) => group.items.length);
+const resolveLink = (link: string) => link.startsWith("/") ? withBase(link) : link;
+---
+
+<section class="d-page d-recommendations-page" aria-labelledby="d-page-title">
+  <header class="d-page-heading">
+    <div>
+      <p class="d-kicker">{pageCopy.kicker}</p>
+      <div class="d-title-line">
+        <h1 id="d-page-title">{pageCopy.title}</h1>
+        <span class="d-count">{recommendations.length} 项</span>
+      </div>
+    </div>
+    <p class="d-page-intro">{pageCopy.description}</p>
+  </header>
+  {groups.length > 1 && <nav class="d-category-index" aria-label="推荐分类">
+    {groups.map((group) => <a href={`#${group.id}`}><span>{group.label}</span><sup>{group.items.length}</sup></a>)}
+  </nav>}
+  <div class="d-recommendation-groups">
+    {groups.map((group) => (
+      <section id={group.id} class="d-recommendation-group" aria-labelledby={`d-category-${group.id}`}>
+        <header class="d-group-heading"><h2 id={`d-category-${group.id}`}>{group.label}</h2></header>
+        <div class="d-recommendation-grid">
+          {group.items.map((item) => {
+            const link = item.link && item.link !== "#" ? resolveLink(item.link) : "";
+            const external = /^https?:\/\//.test(link);
+            return (
+              <article class="d-recommendation-entry">
+                <div class="d-recommendation-image">
+                  {item.image ? <img src={imageUrl(item.image, { width: 768 })} alt={item.title} loading="lazy" decoding="async" /> : <span class="d-cover-placeholder">{item.title}</span>}
+                </div>
+                <div class="d-recommendation-copy">
+                  <div class="d-recommendation-meta"><p>{[item.creator, item.year].filter(Boolean).join(" · ")}</p>{item.rating && <span class="d-rating" aria-label={`个人评分 ${item.rating} 分`}>{item.rating}<small> / 10</small></span>}</div>
+                  <h3>{link ? <a href={link} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{item.title}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a> : item.title}</h3>
+                  <p class="d-recommendation-description">{item.description}</p>
+                  {item.tags?.length > 0 && <ul class="d-inline-tags" aria-label="标签">{item.tags.map((tag) => <li>{tag}</li>)}</ul>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+  {!recommendations.length && <p class="d-empty-state">喜欢的事物，值得慢慢收集。</p>}
+</section>

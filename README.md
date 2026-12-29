@@ -30,6 +30,18 @@ npm run dev:aperture
 
 默认地址为 `http://localhost:4323`。首页支持点击章节、方向键、拖动和轻滑切换；各栏目继续读取共享内容。C 的样式、组件和生成素材位于 `src/ui-packs/aperture-c/`，首页短句可在管理页的 UI C 外观参数中编辑。此命令仅选择本地预览，持久默认 UI 由 `siteSettings.ui.activePreset` 控制。
 
+UI D「晚风停靠站」采用 Three.js 构建可自由漫游的海边车站。Littlest Tokyo 三维场景、飞天猪、海面倒影与站外步道共同组成首页。运行以下命令后打开 `http://localhost:4324`。
+
+```bash
+npm run dev:windborne
+```
+
+WASD / 方向键或触屏按钮控制移动，拖动环顾，滚轮调整镜头距离，Shift 奔跑。轻按空格跳跃，长按空格或触屏风按钮飞行。长按 F 或触屏闪电按钮可加速起飞，也可在空中加速爬升。松开所有飞行按钮后降落。走近地标按 E 阅读，按 M 打开地图，也可通过“内容目录”直接进入文章、图集、视频、推荐和项目。飞天猪按车站实际三角网格处理碰撞，水面支持游泳。左上角站名返回开场并保存位置，“回到上次停留处”恢复角色和镜头。
+
+默认昼夜随设备本地时间同步。「时间与天气」面板可临时预览不同时段和天气。普通飞行可爬升至起飞点上方 20 米，加速时可爬升至 60 米。已经飞过普通飞行高度时，松开加速键并继续按住普通飞行键可保持所在高度。
+
+D 的实现位于 `src/ui-packs/windborne-d/`。管理页可编辑世界名称、车站地名、步道地名和旅途短句，参数保存到 `siteSettings.ui.presets.windborne`。`npm run dev:windborne` / `npm run build:windborne` 通过 `UI_PRESET=windborne` 选择本次运行，持久默认主题由 `siteSettings.ui.activePreset` 控制，当前为 C。模型和 Draco 解码资源随 D 包构建，作者与许可证可在首页“场景鸣谢”及素材署名文件中查看。[素材署名](src/ui-packs/windborne-d/assets/ATTRIBUTION.md)
+
 管理页通过“编辑主题”筛选当前包实际支持的资料与参数；没有展示用途的字段会隐藏，原数据会保留。每包在 `admin.mjs` 中声明 `sharedSettingsFields`，构建会校验声明。具体字段差异与维护方式见[主题管理字段说明](docs/admin-theme-capabilities.md)。
 
 ## 构建

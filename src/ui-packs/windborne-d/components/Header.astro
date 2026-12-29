@@ -1,0 +1,20 @@
+---
+import { navItems, siteConfig, withBase } from "@/utils/site";
+
+const currentPath = Astro.url.pathname;
+const brand = siteConfig.author || siteConfig.name;
+---
+
+<header class="d-header">
+  <a class="d-brand" href={withBase("/")} aria-label={`${brand}，返回世界`}>
+    <i class="d-brand__mark ph ph-train-simple" aria-hidden="true"></i>
+    <strong>{brand}</strong>
+  </a>
+  <nav class="d-navigation" aria-label="主导航">
+    {navItems.map((item) => {
+      const href = withBase(item.href);
+      const active = item.href === "/" ? currentPath === withBase("/") : currentPath.startsWith(href);
+      return <a href={href} aria-current={active ? "page" : undefined}>{item.label}</a>;
+    })}
+  </nav>
+</header>

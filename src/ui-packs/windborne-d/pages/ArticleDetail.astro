@@ -1,0 +1,52 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import Comments from "../components/Comments.astro";
+import { formatDate } from "@/utils/format";
+import { assetUrl, imageUrl, imageSrcSet, pageConfig, withBase } from "@/utils/site";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+
+const { post } = Astro.props as Props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((heading) => heading.depth === 2);
+const readingMinutes = Math.max(1, Math.ceil((post.body || "").length / 400));
+---
+
+<article class="d-page d-reading-page">
+  <div class="d-reading-topbar">
+    <a class="d-reading-back" href={withBase("/articles/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回{pageConfig.articles.title}</a>
+    <div class="d-reading-meta">
+      <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
+      <span>约 {readingMinutes} 分钟阅读</span>
+      {post.data.updatedDate && <span>更新于 <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time></span>}
+      {post.data.tags.length > 0 && <ul class="d-reading-tags" aria-label="文章标签">{post.data.tags.map((tag) => <li>{tag}</li>)}</ul>}
+    </div>
+  </div>
+
+  <header class:list={["d-reading-context", { "has-cover": Boolean(post.data.cover) }]}>
+    <div>
+      <h1>{post.data.title}</h1>
+      <p class="d-reading-description">{post.data.description}</p>
+    </div>
+    {post.data.cover && (
+      <a class="d-reading-cover" href={assetUrl(post.data.cover)} target="_blank" rel="noopener noreferrer" aria-label="查看文章封面原图">
+        <img src={imageUrl(post.data.cover, { width: 768 })} srcset={imageSrcSet(post.data.cover, [320, 480, 768, 1280])} sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1000px) 190px, 240px" alt={`《${post.data.title}》封面`} decoding="async" />
+      </a>
+    )}
+  </header>
+
+  <div class:list={["d-reading-grid", { "has-outline": sections.length > 1 }]}>
+    {sections.length > 1 && (
+      <nav class="d-reading-outline" aria-label="文章目录">
+        <span class="d-small-label">文章目录</span>
+        {sections.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}
+      </nav>
+    )}
+    <div class="d-reading-body">
+      <div class="d-prose"><Content /></div>
+      <Comments pageId={post.id} />
+    </div>
+  </div>
+</article>

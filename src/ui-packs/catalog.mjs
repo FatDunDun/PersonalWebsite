@@ -14,6 +14,12 @@ import {
   sharedSettingsLabels as apertureSharedSettingsLabels,
 } from "./aperture-c/admin.mjs";
 
+import {
+  appearanceFields as windborneAppearanceFields,
+  sharedSettingsFields as windborneSharedSettingsFields,
+  sharedSettingsLabels as windborneSharedSettingsLabels,
+} from "./windborne-d/admin.mjs";
+
 export const uiPresetCatalog = Object.freeze([
   Object.freeze({
     id: "classic",
@@ -50,5 +56,17 @@ export const uiPresetCatalog = Object.freeze([
     appearanceFields: apertureAppearanceFields,
     sharedSettingsFields: apertureSharedSettingsFields,
     sharedSettingsLabels: apertureSharedSettingsLabels,
+  }),
+  Object.freeze({
+    id: "windborne",
+    code: "D",
+    label: "晚风停靠站",
+    description: "在晚风中的海边车站与潮间步道，自由漫游文字、影像和生活。",
+    directory: "src/ui-packs/windborne-d",
+    contractVersion: 1,
+    settingsVersion: 1,
+    appearanceFields: windborneAppearanceFields,
+    sharedSettingsFields: windborneSharedSettingsFields,
+    sharedSettingsLabels: windborneSharedSettingsLabels,
   }),
 ]);

@@ -25,6 +25,16 @@ export const siteSettings = {
           }
         }
       },
+      "windborne": {
+        "displayName": "晚风停靠站",
+        "settingsVersion": 1,
+        "appearance": {
+          "worldTitle": "晚风停靠站",
+          "harborName": "灯火小站",
+          "highlandName": "潮间步道",
+          "welcome": "下一班故事，随风抵达。"
+        }
+      },
       "editorial": {
         "displayName": "暖调编辑版",
         "settingsVersion": 1,

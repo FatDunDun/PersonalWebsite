@@ -1,0 +1,34 @@
+---
+import { imageUrl, imageSrcSet, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.about;
+const summary = Array.isArray(pageCopy.summary) && pageCopy.summary.length ? pageCopy.summary : [pageCopy.description].filter(Boolean);
+const focus = Array.isArray(pageCopy.focus) ? pageCopy.focus.filter(Boolean) : [];
+const links = Array.isArray(pageCopy.links) ? pageCopy.links.filter((item) => item?.label && item?.href) : [];
+const facts = [
+  { label: "角色", value: pageCopy.role },
+  { label: "公司", value: pageCopy.company },
+  { label: "邮箱", value: pageCopy.email, href: pageCopy.email ? `mailto:${pageCopy.email}` : "" },
+  { label: "所在地", value: pageCopy.location },
+].filter((item) => item.value);
+---
+
+<section class="d-page d-about-page" aria-labelledby="d-page-title">
+  <header class="d-page-heading">
+    <div><p class="d-kicker">{pageCopy.kicker}</p><h1 id="d-page-title">{pageCopy.title}</h1></div>
+    <p class="d-page-intro">{pageCopy.description}</p>
+  </header>
+  <div class="d-about-grid">
+    <aside class="d-about-aside">
+      {pageCopy.image && <div class="d-about-image"><img src={imageUrl(pageCopy.image, { width: 960 })} srcset={imageSrcSet(pageCopy.image, [480, 768, 1280])} sizes="(max-width: 760px) 100vw, 32vw" alt={pageCopy.imageAlt || pageCopy.title} decoding="async" /></div>}
+      <dl class="d-profile-facts">
+        {facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.href ? <a href={fact.href}>{fact.value}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a> : fact.value}</dd></div>)}
+      </dl>
+    </aside>
+    <div class="d-about-body">
+      <section class="d-about-section"><h2>在这里，留下一点自己。</h2><div class="d-prose">{summary.map((paragraph) => <p>{paragraph}</p>)}</div></section>
+      {focus.length > 0 && <section class="d-about-section"><h2>持续关注</h2><ul class="d-focus-list">{focus.map((item) => <li>{item}</li>)}</ul></section>}
+      {links.length > 0 && <section class="d-about-section"><h2>也可以在这里找到我</h2><div class="d-profile-links">{links.map((link) => { const external = /^https?:\/\//.test(link.href); return <a href={link.href.startsWith("/") ? withBase(link.href) : link.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{link.label}<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>; })}</div></section>}
+    </div>
+  </div>
+</section>

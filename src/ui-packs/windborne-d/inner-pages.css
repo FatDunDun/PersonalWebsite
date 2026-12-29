@@ -1,0 +1,473 @@
+/* A travel journal on warm paper, carried out of the open world. */
+html[data-ui-preset='windborne'] {
+  --d-paper: #f8f5ec;
+  --d-ink: #193c3b;
+  --d-muted: #526764;
+  --d-line: #d5dcd2;
+  --d-copper: #a34a2d;
+  --d-frame: 1180px;
+  --d-gutter: clamp(20px, 5vw, 64px);
+  --d-serif: 'Iowan Old Style', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --d-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+[data-ui-preset='windborne'] body { margin: 0; background: var(--d-paper); color: var(--d-ink); }
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) *,
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) *::before,
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) *::after { box-sizing: border-box; }
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) a { color: inherit; }
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) :is(button, input, textarea) { font: inherit; }
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) button { cursor: pointer; }
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) :focus-visible { outline: 2px solid #477c71; outline-offset: 5px; }
+:where([data-ui-preset='windborne'] .d-shell[data-home='false']) ::selection { background: #cae0d9; color: #163b38; }
+[data-ui-preset='windborne'] .d-shell { min-height: 100svh; }
+[data-ui-preset='windborne'] .d-shell[data-home='false'] {
+  background: radial-gradient(ellipse at 94% 6%, #dce8df66, transparent 38%), var(--d-paper);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--d-sans);
+  overflow-wrap: anywhere;
+}
+[data-ui-preset='windborne'] .d-skip-link { position: fixed; top: -100px; left: 20px; z-index: 100; padding: 12px 18px; background: #fefbf0; color: #193c3b; }
+[data-ui-preset='windborne'] .d-skip-link:focus { top: 14px; }
+[data-ui-preset='windborne'] .d-shell:has(.d-reading-page) { --d-frame: 1080px; }
+[data-ui-preset='windborne'] :is(.d-header, .d-footer, .d-page) {
+  width: min(var(--d-frame), 100% - 2 * var(--d-gutter));
+  margin-inline: auto;
+}
+[data-ui-preset='windborne'] .d-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--d-line);
+}
+[data-ui-preset='windborne'] .d-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+}
+[data-ui-preset='windborne'] .d-brand__mark { color: var(--d-copper); font-size: 26px; }
+[data-ui-preset='windborne'] .d-brand strong { font: 500 21px/1.25 var(--d-serif); letter-spacing: .015em; }
+[data-ui-preset='windborne'] .d-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 clamp(14px, 2vw, 32px);
+}
+[data-ui-preset='windborne'] .d-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  color: var(--d-muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+[data-ui-preset='windborne'] .d-navigation a:hover { color: var(--d-copper); }
+[data-ui-preset='windborne'] .d-navigation a[aria-current='page'] { border-color: var(--d-copper); color: var(--d-ink); font-weight: 600; }
+[data-ui-preset='windborne'] .d-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: auto;
+  padding: 22px 0 32px;
+  border-top: 1px solid var(--d-line);
+}
+[data-ui-preset='windborne'] .d-footer__return { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; text-decoration: none; }
+[data-ui-preset='windborne'] .d-footer__return > i { font-size: 18px; color: var(--d-copper); }
+[data-ui-preset='windborne'] .d-footer__meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 24px; color: var(--d-muted); font-size: 14px; line-height: 1.9; }
+[data-ui-preset='windborne'] :is(.d-footer__return, .d-reading-back, .d-category-index a):hover { color: var(--d-copper); }
+
+[data-ui-preset='windborne'] .d-page { padding: clamp(32px, 4vw, 56px) 0 52px; }
+[data-ui-preset='windborne'] .d-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: end;
+  gap: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--d-line);
+}
+[data-ui-preset='windborne'] .d-kicker,
+[data-ui-preset='windborne'] .d-small-label,
+[data-ui-preset='windborne'] .d-comments__eyebrow {
+  margin: 0;
+  color: var(--d-copper);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: .075em;
+}
+[data-ui-preset='windborne'] .d-title-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; }
+[data-ui-preset='windborne'] .d-count { color: var(--d-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+[data-ui-preset='windborne'] .d-page-heading h1 {
+  margin: 12px 0 0;
+  font: 500 clamp(40px, 4.5vw, 62px)/1.18 var(--d-serif);
+  letter-spacing: .025em;
+}
+[data-ui-preset='windborne'] .d-page-intro {
+  justify-self: end;
+  max-width: 34em;
+  margin: 0 0 3px;
+  color: var(--d-muted);
+  font-size: 15px;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+[data-ui-preset='windborne'] .d-empty-state { padding: 80px 0; color: var(--d-muted, #687476); font-size: 15px; }
+[data-ui-preset='windborne'] .d-inline-tags,
+[data-ui-preset='windborne'] .d-reading-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--d-muted, #687476);
+  font-size: 12px;
+  line-height: 1.8;
+}
+[data-ui-preset='windborne'] .d-inline-tags li + li::before { content: '/'; margin-right: 18px; opacity: .45; }
+
+
+/* A held column for dates lets titles line up even when artwork is missing. */
+[data-ui-preset='windborne'] .d-journal-entry {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr) auto 22px;
+  align-items: center;
+  column-gap: clamp(18px, 2.6vw, 38px);
+  padding-block: clamp(22px, 2vw, 30px);
+  border-bottom: 1px solid var(--d-line);
+  color: inherit;
+  text-decoration: none;
+}
+[data-ui-preset='windborne'] .d-entry-context { font-size: 13px; line-height: 1.8; color: var(--d-muted); }
+[data-ui-preset='windborne'] .d-entry-context span { display: block; margin-top: 6px; color: var(--d-copper); }
+[data-ui-preset='windborne'] .d-entry-copy h2 {
+  margin: 0;
+  font: 500 clamp(23px, 2.15vw, 30px)/1.45 var(--d-serif);
+  text-wrap: pretty;
+  transition: color 200ms ease;
+}
+[data-ui-preset='windborne'] .d-entry-copy p { max-width: 40em; margin: 10px 0 0; color: var(--d-muted); font-size: 14px; line-height: 1.85; text-wrap: pretty; }
+[data-ui-preset='windborne'] .d-entry-image { width: clamp(154px, 16vw, 214px); overflow: hidden; aspect-ratio: 1.83; border-radius: 3px; background: var(--d-line); }
+[data-ui-preset='windborne'] .d-entry-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 520ms ease; }
+[data-ui-preset='windborne'] .d-entry-arrow { grid-column: -2 / -1; color: var(--d-muted); font-size: 21px; transition: transform 200ms ease; }
+[data-ui-preset='windborne'] .d-journal-entry:is(:hover, :focus-visible) .d-entry-image img { transform: scale(1.04); }
+[data-ui-preset='windborne'] .d-journal-entry:is(:hover, :focus-visible) .d-entry-arrow { transform: translate(2px, -2px); }
+[data-ui-preset='windborne'] .d-journal-entry:is(:hover, :focus-visible) h2 { color: var(--d-copper); }
+
+/* Reading */
+[data-ui-preset='windborne'] .d-reading-page { padding-top: 22px; }
+[data-ui-preset='windborne'] .d-reading-topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+[data-ui-preset='windborne'] .d-reading-back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--d-muted); font-size: 14px; text-decoration: none; }
+[data-ui-preset='windborne'] .d-reading-back > i { font-size: 17px; color: var(--d-copper); }
+[data-ui-preset='windborne'] .d-reading-meta { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 16px; color: var(--d-muted); font-size: 13px; line-height: 1.65; }
+[data-ui-preset='windborne'] .d-reading-tags { gap: 6px 12px; color: var(--d-copper); }
+[data-ui-preset='windborne'] .d-reading-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 36px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--d-line);
+}
+[data-ui-preset='windborne'] .d-reading-context.has-cover { grid-template-columns: minmax(0, 1fr) 240px; }
+[data-ui-preset='windborne'] .d-reading-context h1 { margin: 0; font: 500 clamp(32px, 3.2vw, 46px)/1.3 var(--d-serif); letter-spacing: -.015em; text-wrap: pretty; }
+[data-ui-preset='windborne'] .d-reading-description { margin: 12px 0 0; color: var(--d-muted); font-size: 16px; line-height: 1.8; text-wrap: pretty; }
+[data-ui-preset='windborne'] .d-reading-cover { display: block; width: 100%; aspect-ratio: 1.95; overflow: hidden; border-radius: 3px; background: var(--d-line); }
+[data-ui-preset='windborne'] .d-reading-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; }
+[data-ui-preset='windborne'] .d-reading-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 50px; margin-top: 32px; }
+[data-ui-preset='windborne'] .d-reading-grid.has-outline { grid-template-columns: minmax(0, 1fr) 220px; }
+[data-ui-preset='windborne'] .d-reading-page:has(.d-reading-grid:not(.has-outline)) { max-width: 810px; }
+[data-ui-preset='windborne'] .d-reading-body { grid-column: 1; grid-row: 1; min-width: 0; }
+[data-ui-preset='windborne'] .d-reading-outline { position: sticky; top: 28px; display: flex; flex-direction: column; align-items: flex-start; grid-column: 2; grid-row: 1; gap: 4px; margin: 0; padding: 4px 0 4px 20px; border-left: 1px solid var(--d-line); }
+[data-ui-preset='windborne'] .d-reading-outline .d-small-label { margin-bottom: 8px; }
+[data-ui-preset='windborne'] .d-reading-outline a { min-height: 36px; padding-block: 5px; color: var(--d-muted); font-size: 14px; line-height: 1.8; text-decoration: none; }
+[data-ui-preset='windborne'] .d-reading-outline a:hover { color: var(--d-copper); }
+[data-ui-preset='windborne'] .d-comments {
+  margin-top: 44px;
+  padding-top: 26px;
+  border-top: 1px solid var(--d-line);
+  --waline-theme-color: #286760;
+  --waline-active-color: var(--d-copper);
+  --waline-bgcolor: #fffdf7;
+  --waline-bgcolor-light: #eff3ec;
+  --waline-text-color: var(--d-ink);
+  --waline-border-color: var(--d-line);
+  --waline-color: var(--d-ink);
+}
+[data-ui-preset='windborne'] .d-comments__heading h2 { margin: 8px 0 18px; font: 500 27px/1.45 var(--d-serif); }
+[data-ui-preset='windborne'] .d-comments__note { margin: 0 0 12px; color: var(--d-muted); font-size: 14px; line-height: 1.8; }
+[data-ui-preset='windborne'] .d-comments__load { display: inline-flex; align-items: center; gap: 18px; min-height: 44px; padding: 8px 16px; border: none; border-radius: 3px; background: var(--d-ink); color: var(--d-paper); font-size: 14px; }
+[data-ui-preset='windborne'] .d-comments .wl-panel { background: var(--waline-bgcolor); }
+[data-ui-preset='windborne'] .d-prose { color: var(--d-ink, #283b3e); font-size: clamp(16px, 1.5vw, 22px); font-weight: 400; line-height: 1.85; overflow-wrap: anywhere; }
+[data-ui-preset='windborne'] .d-prose > :first-child { margin-top: 0; }
+[data-ui-preset='windborne'] .d-prose p { margin: 0 0 1.5em; }
+[data-ui-preset='windborne'] .d-prose h2,
+[data-ui-preset='windborne'] .d-prose h3,
+[data-ui-preset='windborne'] .d-prose h4 { margin: 1.3em 0 .6em; font-family: var(--d-serif, 'Noto Serif SC', 'Songti SC', 'STSong', serif); font-weight: 400; line-height: 1.55; scroll-margin-top: 32px; }
+[data-ui-preset='windborne'] .d-prose h2 { font-size: 1.6em; }
+[data-ui-preset='windborne'] .d-prose h3 { font-size: 1.35em; }
+[data-ui-preset='windborne'] .d-prose h4 { font-size: 1.15em; }
+[data-ui-preset='windborne'] .d-prose ul,
+[data-ui-preset='windborne'] .d-prose ol { margin: .5em 0 1.6em; padding-left: 1.3em; }
+[data-ui-preset='windborne'] .d-prose ul { list-style: disc; }
+[data-ui-preset='windborne'] .d-prose ol { list-style: decimal; }
+[data-ui-preset='windborne'] .d-prose li { margin-block: .4em; padding-left: .2em; }
+[data-ui-preset='windborne'] .d-prose li::marker { color: var(--d-muted, #687476); }
+[data-ui-preset='windborne'] .d-prose a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: var(--d-muted, #687476); }
+[data-ui-preset='windborne'] .d-prose a:hover { text-decoration-color: currentColor; }
+[data-ui-preset='windborne'] .d-prose strong { font-weight: 600; }
+[data-ui-preset='windborne'] .d-prose blockquote { margin: 2em 0; padding-left: 1.5em; border-left: 1px solid var(--d-muted, #687476); color: var(--d-muted, #687476); font-family: var(--d-serif, 'Songti SC', serif); }
+[data-ui-preset='windborne'] .d-prose code { padding: .12em .28em; background: color-mix(in srgb, var(--d-ink, #283b3e) 5%, transparent); font-family: 'SFMono-Regular', Consolas, monospace; font-size: .84em; }
+[data-ui-preset='windborne'] .d-prose pre { max-width: 100%; overflow-x: auto; margin: 1.7em 0; padding: 22px; border: 1px solid var(--d-line, #c6cac5); font-size: .8em; line-height: 1.8; }
+[data-ui-preset='windborne'] .d-prose pre code { padding: 0; background: transparent; }
+[data-ui-preset='windborne'] .d-prose img,
+[data-ui-preset='windborne'] .d-prose video { display: block; width: auto; max-width: 100%; height: auto; margin: 2em auto; }
+[data-ui-preset='windborne'] .d-prose table { display: block; max-width: 100%; margin: 2em 0; overflow-x: auto; border-collapse: collapse; font-size: .85em; }
+[data-ui-preset='windborne'] .d-prose th,
+[data-ui-preset='windborne'] .d-prose td { min-width: 90px; padding: .65em 1em; border-bottom: 1px solid var(--d-line, #c6cac5); text-align: left; }
+[data-ui-preset='windborne'] .d-prose hr { margin: 2.5em 0; border: 0; border-top: 1px solid var(--d-line, #c6cac5); }
+
+/* Article rhythm: one spacing direction, with a distinct pause before chapters. */
+[data-ui-preset='windborne'] .d-reading-body > .d-prose {
+  display: flow-root;
+  width: 100%;
+  max-width: none;
+  font-size: 18px;
+  line-height: 1.95;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > * { margin-block: 0; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > * + * { margin-block-start: 23px; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > h2 { font-size: 28px; line-height: 1.45; font-weight: 500; text-wrap: pretty; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > h3 { font-size: 24px; line-height: 1.5; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > h4 { font-size: 20px; line-height: 1.6; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > h2:not(:first-child) { margin-block-start: 40px; padding-block-start: 19px; border-block-start: 1px solid var(--d-line, #c6cac5); }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > h3:not(:first-child) { margin-block-start: 36px; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > h4:not(:first-child) { margin-block-start: 36px; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > :is(h2, h3, h4) + * { margin-block-start: 18px; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > :is(ul, ol) { margin-inline: 0; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose > p + :is(ul, ol) { margin-block-start: 14px; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose li { margin-block: 8px; padding-left: 3px; }
+[data-ui-preset='windborne'] .d-reading-body > .d-prose :is(h2, h3, h4) { scroll-margin-top: 40px; }
+
+/* A wall of photographs: each frame has its own space. */
+[data-ui-preset='windborne'] .d-gallery-wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; column-gap: 24px; row-gap: 58px; padding-top: 32px; }
+[data-ui-preset='windborne'] .d-gallery-frame { grid-column: 1 / span 7; min-width: 0; margin: 0; }
+[data-ui-preset='windborne'] .d-gallery-frame:nth-child(2n) { grid-column: 9 / span 4; margin-top: 70px; }
+[data-ui-preset='windborne'] .d-gallery-frame:nth-child(4n + 3) { grid-column: 2 / span 5; }
+[data-ui-preset='windborne'] .d-gallery-frame:nth-child(4n + 4) { grid-column: 8 / span 5; }
+[data-ui-preset='windborne'] .d-gallery-open { position: relative; display: block; overflow: hidden; border-radius: 3px; background: var(--d-line, #c6cac5); text-decoration: none; }
+[data-ui-preset='windborne'] .d-gallery-open img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; transition: transform 800ms cubic-bezier(.22,.61,.36,1); }
+[data-ui-preset='windborne'] .d-gallery-frame--tall img { aspect-ratio: 4 / 5; }
+[data-ui-preset='windborne'] .d-gallery-frame--wide img { aspect-ratio: 16 / 10; }
+[data-ui-preset='windborne'] .d-gallery-open:hover img { transform: scale(1.035); }
+[data-ui-preset='windborne'] .d-photo-expand { position: absolute; right: 15px; bottom: 15px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; background: var(--d-paper, #eeede7); color: var(--d-ink, #283b3e); font-size: 12px; opacity: 0; transform: translateY(6px); transition: opacity 180ms ease, transform 180ms ease; }
+[data-ui-preset='windborne'] .d-gallery-open:hover .d-photo-expand,
+[data-ui-preset='windborne'] .d-gallery-open:focus-visible .d-photo-expand { opacity: 1; transform: translateY(0); }
+[data-ui-preset='windborne'] .d-gallery-frame figcaption { display: flex; align-items: baseline; gap: 20px; margin-top: 20px; }
+[data-ui-preset='windborne'] .d-gallery-frame figcaption h2 { margin: 0; font-family: var(--d-serif, 'Songti SC', serif); font-size: 21px; font-weight: 400; }
+[data-ui-preset='windborne'] .d-gallery-frame figcaption p { margin: 7px 0 0; color: var(--d-muted, #687476); font-size: 13px; line-height: 1.8; }
+[data-ui-preset='windborne'] .d-lightbox { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 24px clamp(20px, 4vw, 64px); border: 0; background: var(--d-paper, #eeede7); color: var(--d-ink, #283b3e); font-family: var(--d-sans, 'PingFang SC', sans-serif); }
+[data-ui-preset='windborne'] .d-lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 18px; }
+[data-ui-preset='windborne'] .d-lightbox::backdrop { background: rgb(25 33 34 / .45); }
+[data-ui-preset='windborne'] .d-lightbox-toolbar { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--d-muted, #687476); }
+[data-ui-preset='windborne'] .d-lightbox button { padding: 12px 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+[data-ui-preset='windborne'] .d-lightbox-close { display: inline-flex; align-items: center; gap: 20px; }
+[data-ui-preset='windborne'] .d-lightbox-close > i { font-size: 27px; font-weight: 300; line-height: .8; }
+[data-ui-preset='windborne'] .d-lightbox-figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: 20px; min-height: 0; margin: 0; }
+[data-ui-preset='windborne'] .d-lightbox-figure img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+[data-ui-preset='windborne'] .d-lightbox-figure img[hidden],
+[data-ui-preset='windborne'] .d-lightbox-error[hidden] { display: none; }
+[data-ui-preset='windborne'] .d-lightbox-error { align-self: center; padding: 60px 24px; color: var(--d-muted, #687476); font-size: 13px; line-height: 2; text-align: center; }
+[data-ui-preset='windborne'] .d-lightbox-error a { display: block; margin-top: 15px; color: var(--d-ink, #283b3e); text-underline-offset: 5px; }
+[data-ui-preset='windborne'] .d-lightbox-figure figcaption { text-align: center; }
+[data-ui-preset='windborne'] .d-lightbox-figure h2 { margin: 0; font-family: var(--d-serif, 'Songti SC', serif); font-size: 22px; font-weight: 400; }
+[data-ui-preset='windborne'] .d-lightbox-figure p { margin: 7px 0 0; color: var(--d-muted, #687476); font-size: 13px; line-height: 1.7; }
+[data-ui-preset='windborne'] .d-lightbox-controls { display: flex; align-items: center; justify-content: space-between; padding-top: 13px; border-top: 1px solid var(--d-line, #c6cac5); color: var(--d-muted, #687476); font-size: 13px; }
+[data-ui-preset='windborne'] .d-lightbox-controls > span { font-size: 12px; }
+[data-ui-preset='windborne'] .d-lightbox-controls button { display: inline-flex; align-items: center; gap: 9px; }
+[data-ui-preset='windborne'] .d-lightbox-controls button > i { font-size: 16px; }
+[data-ui-preset='windborne'] .d-lightbox-controls button:disabled { opacity: .35; cursor: default; }
+
+/* Moving images. */
+[data-ui-preset='windborne'] .d-video-grid { display: grid; gap: 54px; padding-top: 32px; }
+[data-ui-preset='windborne'] .d-video-entry { width: 100%; }
+[data-ui-preset='windborne'] .d-video-screen { aspect-ratio: 16 / 9; overflow: hidden; background: #1d2729; }
+[data-ui-preset='windborne'] .d-video-screen video { display: block; width: 100%; height: 100%; }
+[data-ui-preset='windborne'] .d-video-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 18px; margin-top: 23px; }
+[data-ui-preset='windborne'] .d-video-caption h2 { margin: 0; font-family: var(--d-serif, 'Songti SC', serif); font-size: 24px; font-weight: 400; }
+[data-ui-preset='windborne'] .d-video-caption p { margin: 10px 0 0; color: var(--d-muted, #687476); font-size: 14px; line-height: 1.9; }
+[data-ui-preset='windborne'] .d-video-caption time { font-size: 12px; color: var(--d-muted, #687476); }
+[data-ui-preset='windborne'] .d-video-empty { display: flex; flex-direction: column; align-items: center; min-height: 390px; padding: 85px 24px 40px; text-align: center; }
+[data-ui-preset='windborne'] .d-video-empty svg { max-width: 90%; }
+[data-ui-preset='windborne'] .d-video-empty h2 { margin: 24px 0 0; font-family: var(--d-serif); font-size: clamp(23px, 2.4vw, 32px); font-weight: 500; }
+[data-ui-preset='windborne'] .d-video-empty p { margin: 10px 0 0; color: var(--d-copper); font-size: 14px; }
+[data-ui-preset='windborne'] .d-video-empty a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; text-decoration: none; }
+[data-ui-preset='windborne'] .d-video-empty a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+/* The personal collection. */
+[data-ui-preset='windborne'] .d-category-index { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 38px; padding-block: 18px; border-bottom: 1px solid var(--d-line, #c6cac5); }
+[data-ui-preset='windborne'] .d-category-index a { display: flex; gap: 10px; color: var(--d-ink, #283b3e); font-size: 12px; text-decoration: none; }
+[data-ui-preset='windborne'] .d-category-index a sup { color: var(--d-muted, #687476); font-size: 12px; }
+[data-ui-preset='windborne'] .d-recommendation-groups { display: grid; gap: 74px; margin-top: 43px; }
+[data-ui-preset='windborne'] .d-recommendation-group { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 30px; scroll-margin-top: 40px; }
+[data-ui-preset='windborne'] .d-group-heading h2 { margin: 9px 0 0; font-family: var(--d-serif, 'Songti SC', serif); font-size: 25px; font-weight: 400; }
+[data-ui-preset='windborne'] .d-recommendation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 50px 36px; }
+[data-ui-preset='windborne'] .d-recommendation-entry { min-width: 0; }
+[data-ui-preset='windborne'] .d-recommendation-image { position: relative; display: grid; align-items: center; justify-items: center; aspect-ratio: 5 / 4; overflow: hidden; padding: 30px; background: color-mix(in srgb, var(--d-ink, #283b3e) 4%, var(--d-paper, #eeede7)); }
+[data-ui-preset='windborne'] .d-recommendation-image img { width: auto; max-width: 100%; height: 100%; min-height: 0; object-fit: contain; box-shadow: 0 12px 22px rgb(36 47 48 / .1); }
+[data-ui-preset='windborne'] .d-cover-placeholder { max-width: 10em; font-family: var(--d-serif, 'Songti SC', serif); font-size: 25px; line-height: 1.6; text-align: center; color: var(--d-muted, #687476); }
+[data-ui-preset='windborne'] .d-recommendation-copy { padding-top: 23px; }
+[data-ui-preset='windborne'] .d-recommendation-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+[data-ui-preset='windborne'] .d-recommendation-meta p { margin: 0; color: var(--d-muted, #687476); font-size: 12px; line-height: 1.7; }
+[data-ui-preset='windborne'] .d-rating { flex-shrink: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+[data-ui-preset='windborne'] .d-rating small { color: var(--d-muted, #687476); font-size: 12px; }
+[data-ui-preset='windborne'] .d-recommendation-copy h3 { margin: 10px 0 0; font-family: var(--d-serif, 'Songti SC', serif); font-size: clamp(22px, 1.9vw, 27px); font-weight: 400; line-height: 1.6; }
+[data-ui-preset='windborne'] .d-recommendation-copy h3 a { color: inherit; text-decoration: none; }
+[data-ui-preset='windborne'] .d-recommendation-copy h3 a > i { display: inline-block; margin-left: 13px; font-size: 15px; transition: transform 180ms ease; }
+[data-ui-preset='windborne'] .d-recommendation-copy h3 a:hover > i { transform: translate(3px, -3px); }
+[data-ui-preset='windborne'] .d-recommendation-description { margin: 13px 0 20px; color: var(--d-muted, #687476); font-size: 14px; line-height: 1.95; }
+
+/* Projects: information in clear columns, without a decorative card shell. */
+[data-ui-preset='windborne'] .d-project-entry { display: grid; grid-template-columns: minmax(180px, .85fr) minmax(0, 1.15fr) 87px; align-items: start; gap: clamp(20px, 3vw, 48px); padding-block: 32px; border-bottom: 1px solid var(--d-line, #c6cac5); color: inherit; text-decoration: none; }
+[data-ui-preset='windborne'] .d-project-name h2 { margin: 0; font-family: var(--d-serif, 'Songti SC', serif); font-size: clamp(26px, 2.4vw, 35px); font-weight: 400; line-height: 1.45; letter-spacing: -.025em; }
+[data-ui-preset='windborne'] .d-project-name > span { display: block; margin-top: 14px; color: var(--d-muted, #687476); font-size: 12px; }
+[data-ui-preset='windborne'] .d-project-description > p { margin: 4px 0 20px; color: var(--d-muted, #687476); font-size: 15px; line-height: 1.95; }
+[data-ui-preset='windborne'] .d-project-open { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; color: var(--d-muted, #687476); font-size: 12px; }
+[data-ui-preset='windborne'] .d-project-open > i { font-size: 16px; transition: transform 180ms ease; }
+[data-ui-preset='windborne'] .d-project-entry:hover .d-project-open > i { transform: translate(3px, -3px); }
+
+/* About is a person, with contact details kept readable. */
+[data-ui-preset='windborne'] .d-about-grid { display: grid; padding-top: 38px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr); align-items: start; gap: clamp(55px, 8vw, 132px); }
+[data-ui-preset='windborne'] .d-about-aside { min-width: 0; }
+[data-ui-preset='windborne'] .d-about-image { position: relative; overflow: hidden; aspect-ratio: 5 / 4; background: var(--d-line, #c6cac5); }
+[data-ui-preset='windborne'] .d-about-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-ui-preset='windborne'] .d-profile-facts { margin: 32px 0 0; }
+[data-ui-preset='windborne'] .d-profile-facts > div { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: baseline; gap: 15px; padding: 17px 0; border-bottom: 1px solid var(--d-line, #c6cac5); }
+[data-ui-preset='windborne'] .d-profile-facts dt { color: var(--d-muted, #687476); font-size: 12px; }
+[data-ui-preset='windborne'] .d-profile-facts dd { min-width: 0; margin: 0; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+[data-ui-preset='windborne'] .d-profile-facts a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: inherit; text-decoration: none; }
+[data-ui-preset='windborne'] .d-profile-facts a > i { font-size: 15px; }
+[data-ui-preset='windborne'] .d-about-body { min-width: 0; }
+[data-ui-preset='windborne'] .d-about-section + .d-about-section { margin-top: 44px; }
+[data-ui-preset='windborne'] .d-about-section h2 { margin: 0 0 18px; font-family: var(--d-serif, 'Songti SC', serif); font-size: clamp(27px, 2.55vw, 36px); font-weight: 400; line-height: 1.65; letter-spacing: -.025em; text-wrap: pretty; }
+[data-ui-preset='windborne'] .d-about-section .d-prose { font-size: 16px; line-height: 1.95; }
+[data-ui-preset='windborne'] .d-focus-list { margin: 0; padding: 0; list-style: none; }
+[data-ui-preset='windborne'] .d-focus-list li { font-size: 15px; line-height: 1.8; padding: 14px 0; border-bottom: 1px solid var(--d-line, #c6cac5); }
+[data-ui-preset='windborne'] .d-focus-list li:first-child { border-top: 1px solid var(--d-line, #c6cac5); }
+[data-ui-preset='windborne'] .d-profile-links { display: flex; flex-wrap: wrap; gap: 22px 36px; }
+[data-ui-preset='windborne'] .d-profile-links a { display: flex; align-items: center; gap: 45px; padding-bottom: 10px; border-bottom: 1px solid var(--d-line, #c6cac5); color: inherit; font-size: 13px; text-decoration: none; }
+[data-ui-preset='windborne'] .d-profile-links a > i { transition: transform 180ms ease; }
+[data-ui-preset='windborne'] .d-profile-links a:hover > i { transform: translate(3px, -3px); }
+
+
+@media (max-width: 1100px) {
+  [data-ui-preset='windborne'] .d-journal-entry { grid-template-columns: 104px minmax(0, 1fr) auto 18px; column-gap: 20px; }
+  [data-ui-preset='windborne'] .d-project-entry { grid-template-columns: minmax(170px, .8fr) minmax(0, 1.2fr) 18px; gap: 20px; }
+  [data-ui-preset='windborne'] .d-project-open { font-size: 0; }
+  [data-ui-preset='windborne'] .d-recommendation-group { grid-template-columns: 70px minmax(0, 1fr); gap: 20px; }
+  [data-ui-preset='windborne'] .d-recommendation-grid { gap: 40px 28px; }
+  [data-ui-preset='windborne'] .d-recommendation-image { padding: 22px; }
+}
+@media (max-width: 1000px) {
+  [data-ui-preset='windborne'] .d-reading-context.has-cover { grid-template-columns: minmax(0, 1fr) 190px; gap: 28px; }
+  [data-ui-preset='windborne'] .d-reading-grid { margin-top: 20px; }
+  [data-ui-preset='windborne'] .d-reading-grid.has-outline { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 8px; }
+  [data-ui-preset='windborne'] .d-reading-outline { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; grid-column: 1; grid-row: 1; gap: 2px 20px; padding: 0 0 8px; border-left: 0; border-bottom: 1px solid var(--d-line); }
+  [data-ui-preset='windborne'] .d-reading-outline .d-small-label { margin: 0; }
+  [data-ui-preset='windborne'] .d-reading-grid.has-outline .d-reading-body { grid-row: 2; }
+}
+@media (max-width: 760px) {
+  [data-ui-preset='windborne'] .d-header { flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 0 0; }
+  [data-ui-preset='windborne'] .d-brand { min-height: 34px; gap: 8px; }
+  [data-ui-preset='windborne'] .d-brand__mark { font-size: 23px; }
+  [data-ui-preset='windborne'] .d-brand strong { font-size: 19px; }
+  [data-ui-preset='windborne'] .d-navigation { justify-content: space-between; width: 100%; gap: 0 7px; }
+  [data-ui-preset='windborne'] .d-navigation a { min-width: 30px; justify-content: center; font-size: 13px; }
+  [data-ui-preset='windborne'] .d-footer { display: block; padding-block: 15px 24px; }
+  [data-ui-preset='windborne'] .d-footer__meta { margin-top: 12px; flex-direction: column; font-size: 12px; }
+  [data-ui-preset='windborne'] .d-page { padding-block: 28px 32px; }
+  [data-ui-preset='windborne'] .d-page-heading { grid-template-columns: minmax(0, 1fr); gap: 13px; padding-bottom: 22px; }
+  [data-ui-preset='windborne'] .d-page-heading h1 { margin-top: 8px; font-size: 38px; }
+  [data-ui-preset='windborne'] .d-page-intro { justify-self: start; max-width: 100%; margin: 0; font-size: 14px; line-height: 1.8; }
+  [data-ui-preset='windborne'] .d-journal-entry { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding-block: 22px; }
+  [data-ui-preset='windborne'] .d-entry-context { display: flex; align-items: baseline; gap: 10px; grid-column: 1 / -1; grid-row: 1; font-size: 12px; }
+  [data-ui-preset='windborne'] .d-entry-context span { margin: 0; }
+  [data-ui-preset='windborne'] .d-entry-copy { display: contents; }
+  [data-ui-preset='windborne'] .d-entry-copy h2 { grid-column: 1; grid-row: 2; font-size: clamp(20px, 5vw, 24px); align-self: center; line-height: 1.45; }
+  [data-ui-preset='windborne'] .d-entry-copy p { grid-column: 1 / -1; grid-row: 3; margin-top: 2px; font-size: 14px; line-height: 1.8; }
+  [data-ui-preset='windborne'] .d-entry-image { grid-column: 2; grid-row: 2; align-self: start; width: clamp(74px, 26vw, 130px); aspect-ratio: 1.65; }
+  [data-ui-preset='windborne'] .d-entry-arrow { display: none; }
+  [data-ui-preset='windborne'] .d-reading-page { padding-top: 12px; }
+  [data-ui-preset='windborne'] .d-reading-topbar { align-items: flex-start; flex-direction: column; gap: 4px; margin-bottom: 15px; }
+  [data-ui-preset='windborne'] .d-reading-meta { justify-content: flex-start; gap: 5px 12px; font-size: 12px; }
+  [data-ui-preset='windborne'] .d-reading-context h1 { font-size: clamp(26px, 6.9vw, 35px); line-height: 1.4; }
+  [data-ui-preset='windborne'] .d-reading-description { margin-top: 10px; font-size: 14px; }
+  [data-ui-preset='windborne'] .d-reading-outline { gap: 2px 14px; }
+  [data-ui-preset='windborne'] .d-reading-outline a { font-size: 13px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose { font-size: 17px; line-height: 1.9; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > * + * { margin-block-start: 20px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > h2 { font-size: 25px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > h3 { font-size: 22px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > h4 { font-size: 18px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > h2:not(:first-child) { margin-block-start: 34px; padding-block-start: 15px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > :is(h2, h3, h4) + * { margin-block-start: 13px; }
+  [data-ui-preset='windborne'] .d-reading-body > .d-prose > p + :is(ul, ol) { margin-block-start: 12px; }
+  [data-ui-preset='windborne'] .d-gallery-wall { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 26px; }
+  [data-ui-preset='windborne'] .d-gallery-wall .d-gallery-frame:nth-child(n) { grid-column: 1; margin: 0; }
+  [data-ui-preset='windborne'] .d-gallery-frame figcaption { margin-top: 14px; }
+  [data-ui-preset='windborne'] .d-gallery-frame figcaption h2 { font-size: 21px; }
+  [data-ui-preset='windborne'] .d-photo-expand { right: 10px; bottom: 10px; padding: 7px 9px; opacity: 1; transform: none; }
+  [data-ui-preset='windborne'] .d-lightbox { padding-top: 16px; padding-bottom: 16px; }
+  [data-ui-preset='windborne'] .d-lightbox-controls > span { display: none; }
+  [data-ui-preset='windborne'] .d-video-grid { padding-top: 26px; gap: 38px; }
+  [data-ui-preset='windborne'] .d-video-caption { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 15px; }
+  [data-ui-preset='windborne'] .d-video-caption h2 { font-size: 22px; }
+  [data-ui-preset='windborne'] .d-video-empty { padding: 50px 0 30px; min-height: 250px; }
+  [data-ui-preset='windborne'] .d-category-index { gap: 14px 24px; }
+  [data-ui-preset='windborne'] .d-recommendation-group { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  [data-ui-preset='windborne'] .d-group-heading h2 { margin: 0; font-size: 23px; }
+  [data-ui-preset='windborne'] .d-recommendation-grid { gap: 36px 22px; }
+  [data-ui-preset='windborne'] .d-recommendation-image { aspect-ratio: 4 / 5; padding: 16px; }
+  [data-ui-preset='windborne'] .d-recommendation-copy { padding-top: 17px; }
+  [data-ui-preset='windborne'] .d-recommendation-meta { align-items: flex-start; gap: 8px; }
+  [data-ui-preset='windborne'] .d-recommendation-copy h3 { font-size: 21px; }
+  [data-ui-preset='windborne'] .d-inline-tags { gap: 5px 10px; }
+  [data-ui-preset='windborne'] .d-inline-tags li + li::before { margin-right: 10px; }
+  [data-ui-preset='windborne'] .d-project-entry { grid-template-columns: minmax(0, 1fr) 20px; gap: 14px; padding-block: 24px; }
+  [data-ui-preset='windborne'] .d-project-name h2 { font-size: 26px; }
+  [data-ui-preset='windborne'] .d-project-name > span { margin-top: 6px; }
+  [data-ui-preset='windborne'] .d-project-description { grid-column: 1 / -1; }
+  [data-ui-preset='windborne'] .d-project-description > p { font-size: 14px; margin-top: 0; margin-bottom: 12px; }
+  [data-ui-preset='windborne'] .d-project-open { grid-column: 2; grid-row: 1; margin-top: 6px; }
+  [data-ui-preset='windborne'] .d-about-grid { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 36px; }
+  [data-ui-preset='windborne'] .d-about-image { aspect-ratio: 16 / 10; }
+  [data-ui-preset='windborne'] .d-profile-facts { margin-top: 18px; }
+  [data-ui-preset='windborne'] .d-profile-facts > div { padding-block: 12px; }
+  [data-ui-preset='windborne'] .d-about-section + .d-about-section { margin-top: 34px; }
+  [data-ui-preset='windborne'] .d-about-section h2 { font-size: 26px; margin-bottom: 16px; }
+}
+@media (max-width: 700px) {
+  [data-ui-preset='windborne'] .d-reading-context.has-cover { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 18px; }
+  [data-ui-preset='windborne'] .d-reading-cover { aspect-ratio: auto; height: clamp(122px, 35vw, 192px); }
+}
+@media (max-width: 500px) {
+  [data-ui-preset='windborne'] .d-recommendation-grid { grid-template-columns: 1fr; }
+  [data-ui-preset='windborne'] .d-recommendation-image { aspect-ratio: 5 / 4; padding: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-preset='windborne'] { scroll-behavior: auto; }
+  [data-ui-preset='windborne'] .d-shell[data-home='false'] * { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}

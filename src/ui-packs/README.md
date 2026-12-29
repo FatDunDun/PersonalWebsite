@@ -10,6 +10,8 @@ UI Pack 只负责页面结构和视觉表达。文章、图集、视频、推荐
 | --- | --- |
 | 优化 A / `classic` | 仅 `src/ui-packs/classic-a/**` |
 | 优化 B / `editorial` | 仅 `src/ui-packs/warm-editorial-b/**` |
+| 优化 C / `aperture` | 仅 `src/ui-packs/aperture-c/**` |
+| 优化 D / `windborne` | 仅 `src/ui-packs/windborne-d/**` |
 | 优化未来的新版本 | 仅该版本自己的 `src/ui-packs/<pack>/**` |
 
 除非用户明确要求进行跨版本的基础设施或内容变更，优化某个 UI 时不得：
@@ -105,6 +107,27 @@ interface Props {
 ```
 
 动态文章路径只由 `src/pages/articles/[slug].astro` 生成。
+
+## D 晚风停靠站
+
+`windborne` 使用 Three.js 渲染海边车站、飞天猪、倒映天空的海面和站外步道。`pages/Home.astro` 读取共享内容并生成地标面板，内页继续使用 MDX、真实封面、图集灯箱和 Waline。模型来源及修改说明见素材署名文件。[素材署名](windborne-d/assets/ATTRIBUTION.md)
+
+| 文件 | 职责 |
+| --- | --- |
+| `world.ts` | 连接加载、第三人称镜头、输入、地标交互和会话存档 |
+| `world-station.ts` | 加载车站模型、布置步道和灯光、运行场景动画 |
+| `world-sea.ts` | 绘制天空、云、海面波纹和实时平面反射 |
+| `world-pig.ts` | 程序化构建飞天猪并驱动步行、游泳与拍耳动画 |
+| `station-collision.ts` | 使用车站静态三角网格处理身体、头部和镜头碰撞 |
+| `world-model.mjs` | 处理相机相对移动、跳跃、游泳和有限高度障碍物 |
+| `terrain.mjs` | 提供岸线、步道的高度及地标坐标 |
+| `world-atlas.ts` | 根据共享高度场和地标生成可缩放地图 |
+
+车站模型中的列车停在站台旁，其碰撞使用静态位置。模型其余环境动画继续播放。Draco 的 JavaScript 包装和 WASM 解码器通过 Vite 本地资源导入，与模型一起进入 D 的构建产物。海面围绕玩家持续延伸，角色可从岸边进入水中。
+
+运行 `npm run dev:windborne` 后打开 `http://localhost:4324`，使用 `npm run build:windborne` 构建。WASD / 方向键或触屏按钮相对镜头移动，拖动环顾，滚轮调整距离，Shift 奔跑。轻按空格跳跃，长按空格或触屏飞行按钮拍耳飞行，E 交互，M 打开地图。地图标注当前位置和地标，并提供直接抵达车站或步道的入口。左上角站名返回开场，角色位置与镜头保存在当前会话中。新版存档使用 `windborne:station-journey:v2`。
+
+D 的四个专属字段为 `appearance.worldTitle`、`appearance.harborName`、`appearance.highlandName` 和 `appearance.welcome`，通过 `uiPresetConfig(manifest.id)` 读取。`harborName` 对应车站地名“灯火小站”，`highlandName` 对应步道地名“潮间步道”。管理页通过 D 的 `admin.mjs` 声明显示实际消费的共享字段，地点交互提示遵循栏目显示设置。`UI_PRESET=windborne` 选择本次运行的主题，持久默认主题由 `ui.activePreset` 控制，当前为 C。
 
 ## 新增一个 UI Pack
 

@@ -1,0 +1,6 @@
+@import './world.css';
+
+html[data-ui-preset='windborne'] { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+[data-ui-preset='windborne'] .d-main { min-height: 60svh; }
+[data-ui-preset='windborne'] .d-shell[data-home='true'] { height: 100svh; overflow: hidden; }
+[data-ui-preset='windborne'] .d-shell[data-home='true'] .d-main { height: 100%; }

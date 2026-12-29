@@ -365,6 +365,7 @@ function localContentApi() {
 export default defineConfig({
   site,
   base,
+  devToolbar: { enabled: activeUiPreset !== "windborne" },
   integrations: [
     mdx(),
     sitemap({

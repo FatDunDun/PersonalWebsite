@@ -1,0 +1,37 @@
+---
+import { projects } from "@/data/projects";
+import { navItems, withBase } from "@/utils/site";
+
+const pageCopy = {
+  kicker: "Projects / small experiments",
+  title: navItems.find((item) => item.href === "/projects/")?.label || "项目",
+  description: "一些想法，逐渐成为可以使用的东西。这里存放写过的代码、做过的工具，以及仍在继续的实验。",
+};
+---
+
+<section class="d-page d-projects-page" aria-labelledby="d-page-title">
+  <header class="d-page-heading">
+    <div>
+      <p class="d-kicker">{pageCopy.kicker}</p>
+      <div class="d-title-line">
+        <h1 id="d-page-title">{pageCopy.title}</h1>
+        <span class="d-count">{projects.length} 项</span>
+      </div>
+    </div>
+    <p class="d-page-intro">{pageCopy.description}</p>
+  </header>
+  <div class="d-project-list">
+    {projects.map((project) => {
+      const external = /^https?:\/\//.test(project.link);
+      const href = project.link.startsWith("/") ? withBase(project.link) : project.link;
+      return (
+        <a class="d-project-entry" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+          <div class="d-project-name"><h2>{project.name}</h2><span>{project.year}</span></div>
+          <div class="d-project-description"><p>{project.description}</p><ul class="d-inline-tags" aria-label="技术与方向">{project.tags.map((tag) => <li>{tag}</li>)}</ul></div>
+          <span class="d-project-open">查看项目 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
+        </a>
+      );
+    })}
+  </div>
+  {!projects.length && <p class="d-empty-state">新的想法正在发生。</p>}
+</section>

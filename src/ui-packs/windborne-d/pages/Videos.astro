@@ -1,0 +1,49 @@
+---
+import { videoItems } from "@/data/videos";
+import { assetUrl, imageUrl, navItems, pageConfig, withBase } from "@/utils/site";
+
+const pageCopy = pageConfig.videos;
+const gallery = navItems.find(item => item.href === "/gallery/");
+---
+
+<section class="d-page d-video-page" aria-labelledby="d-page-title">
+  <header class="d-page-heading">
+    <div>
+      <p class="d-kicker">{pageCopy.kicker}</p>
+      <div class="d-title-line">
+        <h1 id="d-page-title">{pageCopy.title}</h1>
+        <span class="d-count">{videoItems.length} 段</span>
+      </div>
+    </div>
+    <p class="d-page-intro">{pageCopy.description}</p>
+  </header>
+  {videoItems.length ? (
+    <div class="d-video-grid">
+      {videoItems.map((item) => (
+        <article class="d-video-entry">
+          <div class="d-video-screen"><video controls playsinline preload="metadata" poster={item.poster ? imageUrl(item.poster, { width: 1280 }) : undefined} src={assetUrl(item.video)} aria-label={item.title}></video></div>
+          <div class="d-video-caption">
+            <div><h2>{item.title}</h2><p>{item.description}</p></div>
+            <time datetime={item.date}>{item.date}</time>
+          </div>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <div class="d-video-empty">
+      <svg viewBox="0 0 264 92" width="264" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="150" cy="42" r="23" fill="var(--d-copper)" stroke="none"/>
+        <path d="M12 64h240M32 72h38m9 0h27m12 0h52m7 0h49M86 80h18m16 0h31m11 0h18m-55 7h15"/>
+        <path d="M36 64q15-7 28-6l8-4h10l7 5q10-1 19 5" fill="var(--d-ink)"/>
+        <path d="M69 55l2-23h9l2 23M68 32h15l-2-3H70zM71 29v-7h9v7M69 22l6.5-5 6.5 5zM75.5 17v-4"/>
+        <path d="M71 40h9l1 6H70Z" stroke="none" fill="var(--d-copper)"/>
+        <path d="M188 30q7-2 10 3 3-6 9-6m3 12q4-2 6 1 2-4 6-4M96 27l18-2m-18 5 14 2"/>
+      </svg>
+      <h2>还没有发布影像</h2>
+      <p>{gallery
+        ? <a href={withBase(gallery.href)}>翻看旅途中的照片 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+        : <a href={withBase("/")}>回海边的小站走走 <i class="ph ph-arrow-right" aria-hidden="true"></i></a>}
+      </p>
+    </div>
+  )}
+</section>

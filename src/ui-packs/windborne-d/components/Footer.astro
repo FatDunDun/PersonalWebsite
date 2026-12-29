@@ -1,0 +1,11 @@
+---
+import { siteConfig, withBase } from "@/utils/site";
+---
+
+<footer class="d-footer">
+  <a class="d-footer__return" href={withBase("/")}><i class="ph ph-arrow-left" aria-hidden="true"></i> 返回世界</a>
+  <div class="d-footer__meta">
+    <span>{siteConfig.title}</span>
+    <span>© {new Date().getFullYear()} {siteConfig.author}{siteConfig.footerNote && <> · {siteConfig.footerNote}</>}</span>
+  </div>
+</footer>

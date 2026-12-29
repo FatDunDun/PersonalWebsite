@@ -8,7 +8,7 @@ export const projects = [
       "Content",
       "Productivity"
     ],
-    "link": "https://github.com/"
+    "link": ""
   },
   {
     "name": "PersonalWebsite",
@@ -29,6 +29,6 @@ export const projects = [
       "Automation",
       "Web"
     ],
-    "link": "https://github.com/"
+    "link": ""
   }
 ];

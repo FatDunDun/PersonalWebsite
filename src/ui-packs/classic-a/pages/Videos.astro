@@ -22,7 +22,7 @@ const pageCopy = pageConfig.videos;
           {videoItems.map((item, index) => (
             <article class="artifact-card rounded-md p-2">
               <div class="overflow-hidden rounded border border-[var(--line)] bg-black">
-                <video class="aspect-video w-full object-cover" controls playsinline preload="metadata" poster={item.poster ? imageUrl(item.poster, { width: 1280 }) : undefined} src={assetUrl(item.video)}></video>
+                <video class="aspect-video w-full object-contain" aria-label={item.title} controls playsinline preload="metadata" poster={item.poster ? imageUrl(item.poster, { width: 1280 }) : undefined} src={assetUrl(item.video)}></video>
               </div>
               <div class="flex items-start justify-between gap-4 px-2 py-4">
                 <div>

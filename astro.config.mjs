@@ -1,10 +1,13 @@
 import mdx from "@astrojs/mdx";
+import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
+import rehypeRaw from "rehype-raw";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { rehypeMediaBase } from "./scripts/rehype-media-base.mjs";
 import { uiPresetCatalog } from "./src/ui-packs/catalog.mjs";
 import { validateSharedSettingsFields } from "./src/ui-packs/admin-capabilities.mjs";
 import {
@@ -209,6 +212,7 @@ const site =
 const base =
   process.env.PUBLIC_BASE_PATH ||
   (process.env.GITHUB_ACTIONS && repository ? `/${repository}` : "/");
+const mediaBase = [rehypeMediaBase, { base }];
 
 function localContentApi() {
   const root = process.cwd();
@@ -365,9 +369,11 @@ function localContentApi() {
 export default defineConfig({
   site,
   base,
+  // Parse raw HTML in .md before adjusting media paths. MDX already parses JSX itself.
+  markdown: { processor: unified({ rehypePlugins: [rehypeRaw, mediaBase] }) },
   devToolbar: { enabled: activeUiPreset !== "windborne" },
   integrations: [
-    mdx(),
+    mdx({ processor: unified({ rehypePlugins: [mediaBase] }) }),
     sitemap({
       filter: (page) => !page.includes("/silent-orbit-7429/"),
     }),

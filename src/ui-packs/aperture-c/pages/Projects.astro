@@ -1,5 +1,6 @@
 ---
 import { projects } from "@/data/projects";
+import { projectLink } from "@/utils/project-link.mjs";
 import { navItems, withBase } from "@/utils/site";
 
 const pageCopy = {
@@ -17,15 +18,15 @@ const pageCopy = {
   <div class="c-index-label"><span>造物 / Selected experiments</span><span>{String(projects.length).padStart(2, "0")} 项</span></div>
   <div class="c-project-list">
     {projects.map((project, index) => {
-      const external = /^https?:\/\//.test(project.link);
-      const href = project.link.startsWith("/") ? withBase(project.link) : project.link;
+      const link = projectLink(project.link, withBase);
+      const Card = link ? "a" : "article";
       return (
-        <a class="c-project-entry" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+        <Card class="c-project-entry" {...(link ?? {})}>
           <span class="c-entry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           <div class="c-project-name"><h2>{project.name}</h2><span>{project.year}</span></div>
           <div class="c-project-description"><p>{project.description}</p><ul class="c-inline-tags" aria-label="技术与方向">{project.tags.map((tag) => <li>{tag}</li>)}</ul></div>
-          <span class="c-project-open">查看项目 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
-        </a>
+          {link && <span class="c-project-open">查看项目 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>}
+        </Card>
       );
     })}
   </div>

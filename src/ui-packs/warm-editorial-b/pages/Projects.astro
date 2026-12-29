@@ -1,7 +1,7 @@
 ---
 import { projects } from "@/data/projects";
-
-const isExternalLink = (href: string) => /^https?:\/\//.test(href);
+import { projectLink } from "@/utils/project-link.mjs";
+import { withBase } from "@/utils/site";
 ---
 
 <section class="container py-12 md:py-18">
@@ -17,13 +17,12 @@ const isExternalLink = (href: string) => /^https?:\/\//.test(href);
 
     <div class="mt-8 grid gap-4">
       {projects.map((project, index) => {
-        const external = isExternalLink(project.link);
+        const link = projectLink(project.link, withBase);
+        const Card = link ? "a" : "article";
         return (
-          <a
-            href={project.link}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noopener noreferrer" : undefined}
-            class="artifact-card group grid gap-5 rounded-[1.75rem] p-5 transition hover:-translate-y-0.5 md:grid-cols-[96px_1fr_auto] md:items-center"
+          <Card
+            {...(link ?? {})}
+            class:list={["artifact-card grid gap-5 rounded-[1.75rem] p-5 md:grid-cols-[96px_1fr_auto] md:items-center", link && "transition hover:-translate-y-0.5"]}
           >
             <div class="folio-number text-5xl">{String(index + 1).padStart(2, "0")}</div>
             <div>
@@ -36,8 +35,8 @@ const isExternalLink = (href: string) => /^https?:\/\//.test(href);
                 {project.tags.map((tag) => <span class="tag-chip px-2 py-1 font-mono text-xs">{tag}</span>)}
               </div>
             </div>
-            <span class="font-mono text-sm text-[var(--accent-strong)]">open</span>
-          </a>
+            {link && <span class="font-mono text-sm text-[var(--accent-strong)]">open</span>}
+          </Card>
         );
       })}
     </div>

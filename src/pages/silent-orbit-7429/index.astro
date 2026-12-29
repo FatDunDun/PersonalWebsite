@@ -2150,8 +2150,8 @@ const initialData = {
                   <input class="orbit-input mt-2 text-sm" data-project-field="tags" placeholder="Astro, Design, Tool" />
                 </label>
                 <label>
-                  <span class="font-mono text-xs text-[var(--muted)]">Link</span>
-                  <input class="orbit-input mt-2 font-mono text-sm" data-project-field="link" placeholder="https://..." />
+                  <span class="font-mono text-xs text-[var(--muted)]">Link（选填，留空仅展示介绍）</span>
+                  <input class="orbit-input mt-2 font-mono text-sm" data-project-field="link" placeholder="https://… 或 /projects/…" />
                 </label>
               </div>
             </form>
@@ -3075,6 +3075,8 @@ const initialData = {
         isSharedSettingsFieldSupported,
         sharedSettingsStoragePath,
       } from "@/ui-packs/admin-capabilities.mjs";
+
+      import { projectLink } from "@/utils/project-link.mjs";
 
       const INITIAL_DATA = JSON.parse(document.getElementById("initial-data").textContent);
       const OWNER = "FatDunDun";
@@ -5490,7 +5492,7 @@ const initialData = {
         projectFields.year.value = project?.year || "";
         projectFields.description.value = project?.description || "";
         projectFields.tags.value = Array.isArray(project?.tags) ? project.tags.join(", ") : "";
-        projectFields.link.value = project?.link || "";
+        projectFields.link.value = project?.link === "#" ? "" : project?.link || "";
         $("[data-project-title]").textContent = `编辑项目：${projectFields.name.value || "未命名"}`;
         renderList();
       };
@@ -5502,10 +5504,13 @@ const initialData = {
           year: projectFields.year.value.trim(),
           description: projectFields.description.value.trim(),
           tags: projectFields.tags.value.split(",").map((tag) => tag.trim()).filter(Boolean),
-          link: projectFields.link.value.trim() || "#",
+          link: projectFields.link.value.trim(),
         };
         if (!project.name) throw new Error("请填写项目名称");
         if (!project.description) throw new Error("请填写项目简介");
+        if (project.link && !projectLink(project.link)) {
+          throw new Error("请填写具体项目的 HTTP(S) 地址或以 / 开头的站内路径，暂无链接可留空");
+        }
         const wasNew = state.current.projectIndex < 0;
         const items = [...state.projects];
         if (state.current.projectIndex >= 0) items[state.current.projectIndex] = project;

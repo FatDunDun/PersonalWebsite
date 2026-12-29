@@ -33,6 +33,11 @@ assert.match(
   /on:\s*\n\s+push:\s*\n\s+branches:\s*\[main\]/,
   "A UI preset commit to main must trigger the Pages workflow",
 );
+assert.match(
+  workflow,
+  /run: npm ci\s+[\s\S]*?run: npm run typecheck\s+[\s\S]*?run: npm run build:ui-packs/,
+  "Pages must type-check the site and media Worker after installing dependencies and before building",
+);
 assert.ok(
   workflow.includes("run: npm test"),
   "Pages deployment must verify every registered UI pack before building",

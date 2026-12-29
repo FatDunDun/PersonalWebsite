@@ -112,12 +112,11 @@ export const siteSettings = {
       "image": "/personal-photo/gallery-workspace.png",
       "imageAlt": "桌面上的笔记和咖啡",
       "role": "前端工程师 / 内容系统维护者",
-      "company": "可在管理页填写公司",
-      "email": "hello@example.com",
+      "company": "",
+      "email": "",
       "location": "China",
       "summary": [
-        "我长期关注内容系统、前端体验和个人工具，把写作、整理、发布和自动化连接成一套稳定的工作流。",
-        "这个页面可以作为公开简历使用：展示当前身份、公司、联系方式、擅长方向和想被记住的个人介绍。"
+        "我长期关注内容系统、前端体验和个人工具，把写作、整理、发布和自动化连接成一套稳定的工作流。"
       ],
       "focus": [
         "内容系统：让写作、整理和发布更顺手。",

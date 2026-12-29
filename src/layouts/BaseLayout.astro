@@ -2,7 +2,7 @@
 import SiteShell from "@ui-pack/SiteShell.astro";
 import PackHead from "@ui-pack/Head.astro";
 import { manifest } from "@ui-pack/manifest";
-import { absoluteUrl, assetUrl, siteConfig } from "@/utils/site";
+import { absoluteUrl, assetUrl, siteConfig, withBase } from "@/utils/site";
 
 interface Props {
   title?: string;
@@ -32,6 +32,8 @@ const ogImage = resolvedOgImage.startsWith("http") ? resolvedOgImage : absoluteU
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase("/favicon.ico")} sizes="16x16 32x32 48x48" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" sizes="any" />
 
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />

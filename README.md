@@ -50,9 +50,9 @@ src/
   layouts/           页面布局
   pages/             路由页面
   styles/            全局样式
-public/images/       本地开发兜底素材图片库。线上推荐改用 R2
+public/article-assets/       本地开发兜底素材图片库。线上推荐改用 R2
 public/personal-photo/ 本地开发兜底 PersonalPhoto。线上推荐改用 R2
-public/videos/       本地开发兜底素材视频库。线上推荐改用 R2
+public/article-videos/       本地开发兜底素材视频库。线上推荐改用 R2
 public/personal-video/ 本地开发兜底 PersonalVideo。线上推荐改用 R2
 .github/workflows/   GitHub Pages 部署流程
 workers/media-api/   Cloudflare Worker：R2 媒体管理 API
@@ -150,12 +150,12 @@ draft: true
 
 ## 如何新增素材图片
 
-素材图片用于文章正文、文章封面或项目引用。推荐在隐藏管理页的“素材图片库”上传。配置 R2 后，图片会上传到 R2；没有配置 R2 时，仍会写入 `public/images/`。
+素材图片用于文章正文、文章封面或项目引用。推荐在隐藏管理页的“素材图片库”上传。配置 R2 后，图片会上传到 R2；没有配置 R2 时，仍会写入 `public/article-assets/`。
 
 文章正文插图使用 Markdown 语法：
 
 ```md
-![图片说明](/images/example.png)
+![图片说明](/article-assets/example.png)
 ```
 
 在管理页写文章时，可以点击“上传并插入图片”，系统会自动上传到素材库并把图片语法插入到正文光标位置。
@@ -169,10 +169,12 @@ draft: true
 手动写法如下：
 
 ```html
-<video class="post-video" controls playsinline preload="metadata" src="/videos/my-vlog.mp4"></video>
+<video class="post-video" controls playsinline preload="metadata" src="/article-videos/my-vlog.mp4"></video>
 ```
 
 如果视频较大，建议使用 R2 对象存储，避免 GitHub 仓库和 GitHub Pages 构建产物膨胀。
+
+本地视频保存在 `public/article-videos/`。文章内使用上面的路径即可，构建会为本地图片、视频和封面加上 Pages 子路径。外部媒体使用完整 URL。
 
 ## 如何新增 PersonalVideo
 
@@ -189,18 +191,18 @@ PersonalVideo 用于日常 vlog、生活片段和前台视频页展示。推荐�
   title: "视频标题",
   description: "视频说明",
   video: "/personal-video/weekend-vlog.mp4",
-  poster: "/images/video-cover.jpg",
+  poster: "/article-assets/video-cover.jpg",
   date: "2026-06-09",
 }
 ```
 
-`poster` 是可选封面图，建议放在 `public/images/` 素材图片库里。
+`poster` 是可选封面图，建议放在 `public/article-assets/` 素材图片库里。
 
 ## 如何新增 PersonalPhoto
 
 PersonalPhoto 用于生活照、风景照和前台图集页展示。推荐在隐藏管理页的 “PersonalPhoto” 模块上传和维护。
 
-前台图集页只展示 `PersonalPhoto`，也就是 `src/data/gallery.ts` 中 `image` 以 `/personal-photo/` 开头的项目。`/images/` 是文章和推荐使用的素材图片库，删除或新增素材图片不会直接改变前台图集。
+前台图集页只展示 `PersonalPhoto`，也就是 `src/data/gallery.ts` 中 `image` 以 `/personal-photo/` 开头的项目。文章和推荐的素材库分别使用 `/article-assets/` 与 `/recommendation-assets/`，删除或新增素材图片不会直接改变前台图集。
 
 如果手动维护：
 
@@ -233,11 +235,13 @@ PersonalPhoto 用于生活照、风景照和前台图集页展示。推荐在隐
 }
 ```
 
+项目链接可留空，页面会保留介绍并隐藏跳转按钮。填写链接时，请使用项目的完整 HTTP(S) 地址或以 `/` 开头的站内路径。
+
 ## 如何新增推荐
 
 推荐页用于整理喜欢的书籍、影视、歌曲、游戏和其他内容。推荐在隐藏管理页的 “推荐” 模块维护，也可以手动编辑 `src/data/recommendations.ts`。
 
-推荐封面建议放在 `public/images/` 素材图片库里。
+推荐封面建议放在 `public/recommendation-assets/` 素材图片库里。
 
 ```ts
 {
@@ -246,7 +250,7 @@ PersonalPhoto 用于生活照、风景照和前台图集页展示。推荐在隐
   creator: "作者 / 导演 / 歌手 / 厂商",
   year: "2026",
   description: "为什么推荐它。",
-  image: "/images/recommendation-cover.jpg",
+  image: "/recommendation-assets/recommendation-cover.jpg",
   link: "https://...",
   rating: "9.5",
   tags: ["文学", "私藏"],
@@ -308,6 +312,9 @@ PUBLIC_BASE_PATH="/"
 
 ```bash
 npm run dev      # 本地开发
+npm run typecheck  # 分别检查站点和 Cloudflare Worker
+npm test           # 包含后台离线同步及文章媒体路径测试
+npm run build:ui-packs  # 逐个验证已注册主题
 npm run build    # 生产构建
 npm run preview  # 本地预览构建产物
 ```

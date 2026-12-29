@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import AnniversaryTimer from "../components/Anniversary.astro";
 import { galleryItems } from "@/data/gallery";
 import { projects } from "@/data/projects";
+import { projectLink } from "@/utils/project-link.mjs";
 import { recommendations } from "@/data/recommendations";
 import { formatDate } from "@/utils/format";
 import { assetUrl, homeConfig, imageUrl, uiPresetConfig, withBase } from "@/utils/site";
@@ -180,13 +181,12 @@ const optimizedHeroImage = imageUrl(heroImage, { width: 1920, quality: 78 });
       </div>
       <div class="grid gap-4" data-home-works-list>
         {featuredProjects.map((project, index) => {
-          const external = isExternalLink(project.link);
+          const link = projectLink(project.link, withBase);
+          const Card = link ? "a" : "article";
           return (
-            <a
-              href={project.link}
-              target={external ? "_blank" : undefined}
-              rel={external ? "noopener noreferrer" : undefined}
-              class="artifact-card group grid gap-4 rounded-[1.5rem] p-5 transition hover:-translate-y-1 hover:border-[var(--foreground)] md:grid-cols-[72px_1fr_auto] md:items-center"
+            <Card
+              {...(link ?? {})}
+              class:list={["artifact-card grid gap-4 rounded-[1.5rem] p-5 md:grid-cols-[72px_1fr_auto] md:items-center", link && "transition hover:-translate-y-1 hover:border-[var(--foreground)]"]}
             >
               <div class="folio-number text-3xl">{String(index + 1).padStart(2, "0")}</div>
               <div>
@@ -196,8 +196,8 @@ const optimizedHeroImage = imageUrl(heroImage, { width: 1920, quality: 78 });
                 </div>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">{project.description}</p>
               </div>
-              <span class="exhibition-meta text-sm">open</span>
-            </a>
+              {link && <span class="exhibition-meta text-sm">open</span>}
+            </Card>
           );
         })}
       </div>

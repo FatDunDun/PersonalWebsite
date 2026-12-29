@@ -81,7 +81,7 @@ function rootFromMediaPath(path: string) {
   return path.split("/")[0];
 }
 
-function normalizeMediaPath(value: FormDataEntryValue | string | null, fallback = "article-assets") {
+function normalizeMediaPath(value: File | string | null, fallback = "article-assets") {
   const path = String(value || fallback).replace(/^\/+|\/+$/g, "");
   const root = rootFromMediaPath(path);
   if (!MEDIA_ROOTS.includes(root)) throw new Error("Media path must start with an allowed root");
@@ -89,7 +89,7 @@ function normalizeMediaPath(value: FormDataEntryValue | string | null, fallback 
   return path;
 }
 
-function normalizeKey(value: FormDataEntryValue | string | null) {
+function normalizeKey(value: File | string | null) {
   const key = normalizeMediaPath(value, "");
   const extension = key.split(".").pop()?.toLowerCase() || "";
   const allowedExtension = IMAGE_EXTENSIONS.includes(extension) || VIDEO_EXTENSIONS.includes(extension);
@@ -103,7 +103,7 @@ function normalizePrefix(value: string | null) {
   return `${prefix}/`;
 }
 
-function normalizeFolderKey(value: FormDataEntryValue | string | null) {
+function normalizeFolderKey(value: File | string | null) {
   const folder = normalizeMediaPath(value, "");
   if (!folder.includes("/")) throw new Error("Folder must be created under a media root");
   return `${folder}/`;
@@ -177,12 +177,6 @@ async function handleImage(request: Request, env: Env) {
         width,
       },
     },
-  } as RequestInit & {
-    cf: {
-      cacheEverything: boolean;
-      cacheTtl: number;
-      image: Record<string, string | number>;
-    };
   });
 
   if (!transformed.ok) return originalImageResponse(env, key);
@@ -201,7 +195,7 @@ async function handleList(request: Request, env: Env) {
   const url = new URL(request.url);
   const prefix = normalizePrefix(url.searchParams.get("prefix"));
   const listed = await env.ASSETS_BUCKET.list({ prefix, delimiter: "/", limit: 1000 });
-  const folders = ((listed as unknown as { delimitedPrefixes?: string[] }).delimitedPrefixes || [])
+  const folders = (listed.delimitedPrefixes ?? [])
     .sort((a, b) => a.localeCompare(b))
     .map((folderPrefix) => ({
       type: "folder",
@@ -221,7 +215,8 @@ async function handleList(request: Request, env: Env) {
       uploaded: object.uploaded.toISOString(),
     }));
 
-  return json(env, request, { objects, folders, prefix, truncated: listed.truncated, cursor: listed.cursor || "" });
+  const cursor = listed.truncated ? listed.cursor : "";
+  return json(env, request, { objects, folders, prefix, truncated: listed.truncated, cursor });
 }
 
 async function handleUpload(request: Request, env: Env) {
@@ -295,14 +290,14 @@ export default {
     if (!requireAdmin(request, env)) return unauthorized(env, request);
 
     try {
-      if (request.method === "GET" && url.pathname === "/media") return handleList(request, env);
-      if (request.method === "POST" && url.pathname === "/media/upload") return handleUpload(request, env);
-      if (request.method === "POST" && url.pathname === "/media/folder") return handleCreateFolder(request, env);
-      if (request.method === "DELETE" && url.pathname === "/media") return handleDelete(request, env);
+      if (request.method === "GET" && url.pathname === "/media") return await handleList(request, env);
+      if (request.method === "POST" && url.pathname === "/media/upload") return await handleUpload(request, env);
+      if (request.method === "POST" && url.pathname === "/media/folder") return await handleCreateFolder(request, env);
+      if (request.method === "DELETE" && url.pathname === "/media") return await handleDelete(request, env);
       if (request.method === "GET" && url.pathname === "/health") return json(env, request, { ok: true });
       return json(env, request, { message: "Not found" }, 404);
     } catch (error) {
       return json(env, request, { message: error instanceof Error ? error.message : "Media API error" }, 400);
     }
   },
-};
+} satisfies ExportedHandler<Env>;
